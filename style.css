@@ -265,3 +265,13 @@ button.p {
 .favbtn small{color:var(--mute);font-size:12px;line-height:1.2}
 .favbtn b{font-size:15px;font-weight:800}
 #quicknote{width:100%;min-height:64px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;font:inherit;resize:vertical}
+
+/* Hero lebih simple */
+.hero-stats{margin-top:14px;gap:6px}
+.hero-stats span{flex:1;text-align:center;background:#ffffff18;border-radius:14px;padding:8px 4px}
+.hero-stats small{opacity:.85;font-size:11px}
+.hero-acc{margin-top:10px;gap:6px}
+.hero-acc button{flex:1;min-width:0;padding:8px 6px;border-radius:14px;font-size:12px}
+.hero-foot{margin-top:12px;padding-top:10px;border-top:1px solid #ffffff22}
+.hero-foot small{opacity:.9;font-size:12px;line-height:1.4}
+.hero .bal{margin:4px 0 2px}

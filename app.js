@@ -140,13 +140,16 @@ const warns=budgetList().map(b=>{const u=sum('keluar',mon(),b.cat),p=u/b.limit*1
 const lastTx=[...S.tx].sort((a,b)=>(b.u||0)-(a.u||0))[0];
 const favs=(S.fav||[]).map(f=>`<button data-a="usefav" data-id="${f.id}" class="favbtn"><span>${f.type==='masuk'?'💰':'💸'}</span><small>${esc(f.note||f.cat||'Favorit')}</small><b>${rp(f.amount)}</b></button>`).join('')||'<small>Belum ada favorit. Simpan dari transaksi.</small>';
 const quick=[['new','keluar','💸','Pengeluaran'],['new','masuk','💰','Pemasukan'],['new','transfer','🔁','Transfer'],['go','Tagihan','🧾','Tagihan'],['go','Target','🎯','Target'],['go','Anggaran','📊','Anggaran'],['csv','','📤','Ekspor'],['go','Laporan','📈','Laporan']].map(([a,i,ic,l])=>`<button data-a="${a}" data-id="${i}"><span>${ic}</span>${l}</button>`).join('');
-return`<div class="hero"><div class="row" style="justify-content:space-between;margin-bottom:4px"><small>Total saldo</small><small class="syncpill">${online?'🟢 Online':'🔴 Offline'} · ${esc(status)}</small></div>
+return`<div class="hero">
+<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:2px">
+  <small>Total saldo</small>
+  <small class="syncpill">${online?'🟢':'🔴'} ${esc(status)}</small>
+</div>
 <button class="bal" data-a="hide" aria-pressed="${!!S.hide}" aria-label="${S.hide?'Tampilkan':'Sembunyikan'} saldo">${money(ACC.reduce((a,x)=>a+bal(x),0))}</button>
-<small>Ketuk saldo untuk ${S.hide?'menampilkan':'menyembunyikan'}</small>
-<div class="row">${[['Masuk',sum('masuk',mon())],['Keluar',sum('keluar',mon())],['Sisa anggaran',left]].map(([l,n])=>`<span><small>${l}</small><br>${money(n)}</span>`).join('')}</div>
-<div class="row todayrow"><span><small>Hari ini keluar</small><br><b class="out">${money(keluarHari)}</b></span><span><small>Hari ini masuk</small><br><b class="in">${money(masukHari)}</b></span></div>
-<div class="row"><span><small>vs bulan lalu</small><br><b style="font-size:13px">${pctLabel}</b></span></div>
-<div class="row">${ACC.map(a=>`<button data-a="setbal" data-id="${a}" aria-label="Atur saldo ${NM[a]}"><small>${{Dompet:'💵',Bank:'🏦','E-wallet':'📱'}[a]} ${NM[a]}</small><br>${money(bal(a))}</button>`).join('')}</div></div>
+<div class="row hero-stats">${[['Masuk',sum('masuk',mon())],['Keluar',sum('keluar',mon())],['Sisa',left]].map(([l,n])=>`<span><small>${l}</small><br>${money(n)}</span>`).join('')}</div>
+<div class="row hero-acc">${ACC.map(a=>`<button data-a="setbal" data-id="${a}" aria-label="Atur saldo ${NM[a]}"><small>${{Dompet:'💵',Bank:'🏦','E-wallet':'📱'}[a]} ${NM[a]}</small><br>${money(bal(a))}</button>`).join('')}</div>
+<div class="hero-foot"><small>Hari ini: <b class="out">${money(keluarHari)}</b> keluar · <b class="in">${money(masukHari)}</b> masuk · ${pctLabel}</small></div>
+</div>
 ${warns.length?`<section class="card warncard"><h2>Peringatan anggaran</h2>${warns.map(w=>`<div class="row"><span>${w}</span></div>`).join('')}</section>`:''}
 <section class="card" style="margin-bottom:14px"><h2>Menu cepat</h2><div class="quick">${quick}</div>
 ${lastTx?`<div class="row" style="margin-top:10px">${btn('repeatlast','↺ Ulangi transaksi terakhir')}</div>`:''}
