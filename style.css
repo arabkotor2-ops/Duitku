@@ -246,3 +246,22 @@ button.p {
 [aria-pressed="true"] {
   border-color: var(--gold) !important;
 }
+
+/* Ease-of-use additions */
+.quickamt{display:flex;gap:6px;margin:6px 0 2px;flex-wrap:wrap}
+.quickamt button{flex:1;min-width:0;font-size:13px;font-weight:700;border-radius:12px;padding:8px 6px;background:color-mix(in srgb,var(--line) 45%,transparent);border:1px solid var(--line)}
+.quickamt button:active{transform:scale(.96)}
+.todayrow{margin-top:6px;padding-top:10px;border-top:1px solid #ffffff33}
+.todayrow b{font-size:1.15rem;font-weight:800}
+.hero .todayrow small{opacity:.9}
+
+/* Fitur tambahan */
+.syncpill{font-size:11px;opacity:.85;font-weight:600}
+.warncard{border-color:color-mix(in srgb,var(--coral) 40%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--coral) 12%,var(--card)),var(--card))}
+.warncard h2{color:var(--coral)}
+.favgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.favbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;border-radius:16px;text-align:left;border:1px solid var(--line);background:color-mix(in srgb,var(--line) 25%,var(--card))}
+.favbtn span{font-size:18px}
+.favbtn small{color:var(--mute);font-size:12px;line-height:1.2}
+.favbtn b{font-size:15px;font-weight:800}
+#quicknote{width:100%;min-height:64px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;font:inherit;resize:vertical}
