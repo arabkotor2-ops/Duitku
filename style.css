@@ -72,7 +72,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 .swipe{touch-action:pan-y;transition:transform .2s,background .2s;border-radius:14px}.swipe[style*=translate][data-dir=del]{background:#f4364c26}.swipe[style*=translate][data-dir=edit]{background:#5b3df526}
 dialog.catat{padding:12px 16px calc(12px + env(safe-area-inset-bottom));max-height:96dvh;animation:up .28s ease-out}@keyframes up{from{transform:translateY(60px);opacity:0}}
 .grab{display:block;width:44px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 10px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--line);padding:4px;border-radius:20px;touch-action:none}.seg button{border:0;background:none;font-weight:700;font-size:13px;padding:6px}.seg [aria-pressed=true]{background:var(--card);box-shadow:0 3px 10px -4px #0006}
+.sseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--line);padding:4px;border-radius:20px;touch-action:none}.seg button{border:0;background:none;font-weight:700;font-size:13px;padding:6px}.seg [aria-pressed=true]{background:var(--card);box-shadow:0 3px 10px -4px #0006}
 .amt{display:block;text-align:center;font-size:2.8rem;font-weight:800;letter-spacing:-.04em;color:var(--coral);touch-action:none}.amt.masuk{color:var(--sage)}.amt.transfer{color:var(--ink)}
 .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}.cats button{display:flex;flex-direction:column;align-items:center;font-size:10.5px;padding:6px 2px;line-height:1.3;overflow-wrap:anywhere}.cats span{font-size:22px}
 .catat [aria-pressed=true]:not(.seg *){border-color:#8b5cf6;background:#8b5cf633;font-weight:700;transform:scale(1.03)}
@@ -281,31 +281,33 @@ button.p {
 .codecopy input{flex:1;min-width:0;font-family:ui-monospace,monospace;font-size:13px;letter-spacing:.02em;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);user-select:all}
 .codecopy button{flex:none;font-weight:700;border-radius:12px;padding:10px 14px;background:var(--ink);color:var(--bg);border:0;min-height:44px}
 
-/* Kalender dengan nominal + tagihan */
-.heat2{gap:4px}
-.heat2 button.heatcell{
-  aspect-ratio:auto;
-  min-height:52px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:flex-start;
-  gap:1px;
-  padding:4px 2px 3px;
-  border-radius:12px;
-  border:1px solid color-mix(in srgb,var(--line) 70%,transparent);
-  font-size:11px;
-  line-height:1.1;
-  overflow:hidden;
-}
-.heat2 button.heatcell strong{font-size:12px;font-weight:800}
-.heat2 button.heatcell em{font-style:normal;font-size:9px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.heat2 button.heatcell em.m{color:#0b8f78}
-.heat2 button.heatcell em.k{color:#c9305c}
-.heat2 button.heatcell em.b{font-size:10px}
-:root[data-t=dark] .heat2 button.heatcell em.m{color:#5eead4}
-:root[data-t=dark] .heat2 button.heatcell em.k{color:#fb7185}
-.heat2 button.hasbill{box-shadow:inset 0 0 0 1.5px #f59e0b}
+/* Kalender + donat */
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.calhead b{font-size:1.05rem;font-weight:800;text-transform:capitalize}
+#main .calhead button{min-width:44px;min-height:44px;border:0;border-radius:999px;background:color-mix(in srgb,#8b5cf6 14%,transparent);color:var(--ink);font-size:22px;font-weight:700}
+#main .calhead button.all{font-size:12px;padding:0 14px}
+.calsum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.calsum span{display:flex;flex-direction:column;padding:10px 12px;border-radius:16px;font-size:12px;color:var(--mute);background:color-mix(in srgb,#8b5cf6 8%,transparent)}
+.calsum b{font-size:1rem}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal>small{font-size:11px;font-weight:700;color:var(--mute);padding-bottom:2px}
+#main .cal button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:54px;padding:4px 0;border:2px solid transparent;border-radius:16px;color:var(--ink);background:color-mix(in srgb,#ec4899 var(--h),color-mix(in srgb,#8b5cf6 7%,transparent))}
+.cal strong{font-size:13px;line-height:1.1}
+.cal em{background:none;padding:0;margin:0;font-style:normal;font-size:9px;font-weight:700;height:11px;line-height:11px}
+.cal span{display:flex;gap:2px;height:5px}
+.cal i.m,.cal i.k,.cal i.b,.calkey i{width:5px;height:5px;border-radius:50%;display:inline-block}
+i.m{background:#14b8a6}i.k{background:#ec4899}i.b{background:#f59e0b}
+#main .cal button.today{border-color:#8b5cf6}
+#main .cal button[aria-pressed=true]{background:linear-gradient(145deg,#5b3df5,#b32f9a);color:#fff;border-color:transparent;box-shadow:0 8px 16px -8px #6d36d9}
+.calkey{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--mute);margin:10px 0 16px}
+.calkey span{display:flex;align-items:center;gap:5px}
+.calpanel{border-top:1px solid var(--line);padding-top:14px}
+.donut{display:block;width:100%;max-width:210px;margin:4px auto 14px}
+.donut .dl{font-size:2.6px;fill:var(--mute)}
+.donut .dv{font-size:3.8px;font-weight:800;fill:var(--ink)}
+.leg{display:grid;grid-template-columns:10px 1fr auto;column-gap:10px;align-items:center;padding:6px 0}
+.leg i{width:10px;height:10px;border-radius:3px}
+.leg small{grid-column:2/4;color:var(--mute)}
 
 /* Layar PIN — modern */
 #lock{position:fixed;inset:0;z-index:9999;display:none;align-items:flex-end;justify-content:center;padding:0 0 env(safe-area-inset-bottom);color:#fff;overflow:hidden}
@@ -367,7 +369,7 @@ button.p {
 /* Form catat lebih modern */
 dialog.catat{border-radius:28px 28px 0 0;border:0;padding:10px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -20px 50px -20px #0005;width:min(440px,100vw)}
 dialog.catat .grab{width:40px;height:5px;border-radius:10px;background:var(--line);margin:4px auto 12px;display:block}
-.seg{border-radius:16px;padding:5px;gap:5px;background:color-mix(in srgb,var(--line) 70%,transparent)}
+.sseg{border-radius:16px;padding:5px;gap:5px;background:color-mix(in srgb,var(--line) 70%,transparent)}
 .seg button{border-radius:12px;padding:10px 6px;font-size:13px}
 .seg [aria-pressed=true]{background:var(--card);box-shadow:0 4px 14px -6px #0005;font-weight:800}
 .amt{font-size:clamp(2.4rem,9vw,3.2rem);margin:8px 0 4px;font-variant-numeric:tabular-nums}
@@ -379,3 +381,27 @@ dialog.catat .grab{width:40px;height:5px;border-radius:10px;background:var(--lin
 .cats button{border-radius:14px;padding:8px 10px;font-size:12px}
 .act button{border-radius:16px;min-height:48px;font-weight:700}
 .act button.p{border-radius:16px}
+
+/* Setelan */
+.setpage{display:flex;flex-direction:column;gap:22px;max-width:560px;margin:0 auto}
+.setgrp h2{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 8px 6px}
+.setbox{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.setitem{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px}
+.setitem+.setitem{border-top:1px solid var(--line)}
+.setitem.stack{flex-direction:column;align-items:stretch;gap:10px}
+.settxt{display:flex;flex-direction:column;min-width:0}
+.settxt b{font-size:15px;font-weight:700}
+.settxt small{font-size:12px;color:var(--mute)}
+#main .setpage :is(.setitem button:not(.bgswatch),.filebtn){flex:none;min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font-size:13px;font-weight:700;box-shadow:none}
+.setbtns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.setitem.stack .setbtns{justify-content:flex-start}
+.setinput{display:flex;gap:8px}
+#main .setinput input{flex:1;width:auto;min-width:0;min-height:40px;margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:14px}
+.sseg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+#main .setpage .setitem .sseg button:not(.bgswatch){border:0;padding:8px 4px;color:var(--mute)}
+#main .setpage .setitem .sseg button[aria-pressed=true]:not(.bgswatch){border:0;background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0003}
+#main .setpage .bgswatch{min-height:0;width:40px;height:40px;padding:0;border:2px solid transparent;border-radius:999px}
+#main .setpage .bgswatch.on{border-color:var(--card);box-shadow:0 0 0 2px var(--ink)}
+#main .setpage .bgrow{margin:0}
+#main .setpage button.danger{color:var(--coral);border-color:var(--coral)}
+#main .setpage .sseg{display:flex}#main .setpage .setitem .sseg button:not(.bgswatch){flex:1 1 0;min-width:0}

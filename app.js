@@ -145,8 +145,9 @@ const btn=(a,l,id='',k='')=>`<button data-a="${a}" data-id="${id}" data-k="${k}"
 const acts=(k,id)=>`<span>${k==='tx'?btn('addfav','⭐',id):''}${btn('edit','Ubah',id,k)} ${btn('del','Hapus',id,k)}</span>`;
 function flow(){const M=[5,4,3,2,1,0].map(mon),v=['masuk','keluar'].map(t=>M.map(m=>sum(t,m))),max=Math.max(1,...v.flat()),x=i=>20+i*72,y=n=>130-n/max*115;
 return`<svg viewBox="0 0 400 155" role="img" aria-label="Arus kas 6 bulan">${v.map((a,j)=>{const c=j?'var(--coral)':'var(--sage)',p=a.map((n,i)=>x(i)+','+y(n)).join(' ');return`<polygon points="20,130 ${p} 380,130" fill="${c}" opacity=".15"/><polyline points="${p}" fill="none" stroke="${c}" stroke-width="3"/>`+a.map((n,i)=>`<circle cx="${x(i)}" cy="${y(n)}" r="5" fill="${c}"><title>${rp(n)}</title></circle>`).join('')}).join('')}${M.map((m,i)=>`<text x="${x(i)}" y="150" text-anchor="middle">${new Date(m+'-01T00:00').toLocaleDateString('id-ID',{month:'short'})}</text>`).join('')}</svg><small class="in">● Pemasukan</small> <small class="out">● Pengeluaran</small>`}
-function donut(){const d=CATS.map((c,i)=>[c,sum('keluar',mon(),c),COL[i]]).filter(x=>x[1]),tot=d.reduce((a,x)=>a+x[1],0);let at=0;
-return tot?`<svg viewBox="0 0 42 42" style="max-width:190px;display:block;margin:auto">${d.map(([c,n,col])=>{const p=n/tot*100,o=25-at;at+=p;return`<circle cx="21" cy="21" r="15.9" fill="none" stroke="${col}" stroke-width="6" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${o}"><title>${c}: ${rp(n)} (${p.toFixed(0)}%)</title></circle>`}).join('')}<text x="21" y="22" text-anchor="middle" style="font-size:3px">${rp(tot)}</text></svg>`+d.map(([c,n,col])=>`<div class="row"><span><b style="color:${col}">●</b> ${c}</span><small>${rp(n)} · ${(n/tot*100).toFixed(0)}%</small></div>`).join(''):''}
+function donut(p=mon()){const d=CATS.map((c,i)=>[c,sum('keluar',p,c),COL[i]]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),tot=d.reduce((a,x)=>a+x[1],0);if(!tot)return'';let at=0;
+const arcs=d.map(([c,n,col])=>{const q=n/tot*100,len=d.length>1?Math.max(.6,q-.8):100,o=25-at;at+=q;return`<circle cx="21" cy="21" r="15.915" fill="none" stroke="${col}" stroke-width="5.5" stroke-dasharray="${len} ${100-len}" stroke-dashoffset="${o}"><title>${c}: ${rp(n)} (${q.toFixed(0)}%)</title></circle>`}).join('');
+return`<svg class="donut" viewBox="0 0 42 42" role="img" aria-label="Grafik donat pengeluaran, total ${rp(tot)}">${arcs}<text x="21" y="19.6" text-anchor="middle" class="dl">Keluar</text><text x="21" y="24" text-anchor="middle" class="dv">${rp(tot)}</text></svg>`+d.map(([c,n,col])=>`<div class="leg"><i style="background:${col}"></i><span>${c}</span><b>${(n/tot*100).toFixed(0)}%</b><small>${rp(n)}</small></div>`).join('')}
 const budgetList=()=>[...new Map([...S.budget].sort((a,b)=>(a.u||0)-(b.u||0)).map(b=>[b.cat,b])).values()];
 const budgets=edit=>budgetList().map(b=>{const u=sum('keluar',mon(),b.cat),p=u/b.limit*100;return`<div class="row"><span>${esc(b.cat)} ${p>=100?'⛔':p>=80?'⚠️':''}</span><small>${rp(u)} / ${rp(b.limit)} · sisa ${rp(b.limit-u)}</small></div><div class="bar"><i class="${p>=100?'o':p>=80?'w':''}" style="width:${Math.min(p,100)}%"></i></div>${edit?`<div class="row">${[1,2,3].filter(i=>sum('keluar',mon(i),b.cat)>b.limit).length>1?'<small>💡 Sering lewat. Coba naikkan batas atau kurangi frekuensi.</small>':'<span></span>'}${acts('budget',b.id)}</div>`:''}`}).join('');
 const bills=edit=>[...S.bill].sort((a,b)=>a.due.localeCompare(b.due)).map(b=>{const n=Math.round((new Date(b.due)-new Date(iso()))/864e5),s=b.paid==='lunas'?'✅ Lunas':n<0?'⛔ Terlambat':n===0?'🔔 Hari ini':n<=3?'🔔 H-'+n:'Belum';return`<div class="row"><span>${esc(b.name)}<br><small>${tgl(b.due)} · ${s} · ${b.repeat}</small></span><span>${rp(b.amount)} ${b.paid==='lunas'?btn('unpay','Batalkan',b.id):btn('pay','Lunas',b.id)}</span>${edit?acts('bill',b.id):''}</div>`}).join('');
@@ -167,34 +168,26 @@ function gauge(){const i=sum('masuk',mon()),o=sum('keluar',mon()),p=i?Math.max(0
 return i?`<svg viewBox="0 0 200 112" role="img" aria-label="Rasio tabungan ${p}%"><path d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="var(--line)" stroke-width="18" stroke-linecap="round"/><path class="draw" d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="url(#gg)" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="${p||.01} 100"/><defs><linearGradient id="gg"><stop stop-color="#8b5cf6"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient></defs><text x="100" y="92" text-anchor="middle" style="font-size:30px;font-weight:800;fill:var(--ink)">${p}%</text></svg><small>${o>i?'Bulan ini pengeluaran melebihi pemasukan.':'dari pemasukan bulan ini masih tersisa. '+(p>=20?'Mantap! 🎉':'Coba kejar 20%.')}</small>`:'<small>Belum ada pemasukan bulan ini.</small>'}
 function bars(){const M=[5,4,3,2,1,0].map(mon),v=M.map(m=>[sum('masuk',m),sum('keluar',m)]),max=Math.max(1,...v.flat());
 return`<div class="bars">${M.map((m,i)=>`<div><span>${v[i].map((n,j)=>`<i class="${j?'b':'a'}" style="height:${n/max*100}%" title="${rp(n)}" aria-label="${j?'Keluar':'Masuk'} ${rp(n)}"></i>`).join('')}</span><small>${new Date(m+'-01T00:00').toLocaleDateString('id-ID',{month:'short'})}</small></div>`).join('')}</div><small class="in">● Masuk</small> <small class="out">● Keluar</small>`}
+let calBack=0,calDay=0;
 function heat(){
-  const d=new Date(),n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),first=(new Date(d.getFullYear(),d.getMonth(),1).getDay()+6)%7;
-  const m=mon();
-  const billByDay={};
-  (S.bill||[]).forEach(b=>{if(b.paid==='lunas')return;if(!b.due||!b.due.startsWith(m))return;const day=+b.due.slice(8);(billByDay[day]=billByDay[day]||[]).push(b)});
-  const short=n=>{if(!n)return'';if(n>=10000)return Math.round(n/1000)+'k';if(n>=1000)return(n/1000).toFixed(n%1000?1:0)+'k';return String(n)};
-  const days=Array.from({length:n},(_,i)=>{
-    const day=i+1,ds=m+'-'+String(day).padStart(2,'0');
-    return{day,keluar:sum('keluar',ds),masuk:sum('masuk',ds),bills:billByDay[day]||[]};
-  });
-  const maxK=Math.max(1,...days.map(x=>x.keluar)),maxM=Math.max(1,...days.map(x=>x.masuk));
-  return`<div class="heat heat2">${['S','S','R','K','J','S','M'].map(x=>`<small>${x}</small>`).join('')}${'<i></i>'.repeat(first)}${days.map(x=>{
-    const hasK=x.keluar>0,hasM=x.masuk>0,hasB=x.bills.length>0;
-    let bg='transparent',cls='heatcell';
-    if(hasK&&hasM)bg=`linear-gradient(135deg,rgba(45,212,191,.35),rgba(236,72,153,.35))`;
-    else if(hasK)bg=`rgba(236,72,153,${.18+x.keluar/maxK*.55})`;
-    else if(hasM)bg=`rgba(45,212,191,${.18+x.masuk/maxM*.55})`;
-    if(hasB)cls+=' hasbill';
-    const marks=[hasM?`<em class="m">+${short(x.masuk)}</em>`:'',hasK?`<em class="k">-${short(x.keluar)}</em>`:'',hasB?`<em class="b">🔔</em>`:''].filter(Boolean).join('');
-    const billNames=x.bills.map(b=>b.name).join(', ');
-    return`<button class="${cls}" data-a="day" data-id="${x.keluar}" data-masuk="${x.masuk}" data-k="${x.day}" data-bills="${esc(billNames)}" aria-label="Tanggal ${x.day}" style="background:${bg}"><strong>${x.day}</strong>${marks}</button>`;
-  }).join('')}</div>
-  <div class="row" style="margin-top:10px;gap:10px;flex-wrap:wrap">
-    <small><span style="color:#2dd4bf">●</span> Pemasukan</small>
-    <small><span style="color:#ec4899">●</span> Pengeluaran</small>
-    <small>🔔 Jatuh tempo tagihan</small>
-  </div>
-  <small>Ketuk tanggal untuk detail nominal & tagihan.</small>`}
+  const m=mon(calBack),[y,mo]=m.split('-').map(Number),n=new Date(y,mo,0).getDate(),first=(new Date(y,mo-1,1).getDay()+6)%7,today=iso();
+  const title=new Date(y,mo-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+  const key=d=>m+'-'+String(d).padStart(2,'0');
+  const due=ds=>(S.bill||[]).filter(b=>b.paid!=='lunas'&&b.due===ds);
+  const short=v=>v>=1e6?+(v/1e6).toFixed(1)+'jt':v>=1e4?Math.round(v/1e3)+'k':v>=1e3?+(v/1e3).toFixed(1)+'k':String(v);
+  const max=Math.max(1,...Array.from({length:n},(_,i)=>sum('keluar',key(i+1))));
+  const cells=Array.from({length:n},(_,i)=>{
+    const d=i+1,ds=key(d),k=sum('keluar',ds),inc=sum('masuk',ds),bill=due(ds).length;
+    return`<button data-a="calday" data-id="${d}" class="${ds===today?'today':''}" aria-pressed="${calDay===d}" aria-label="Tanggal ${d}, masuk ${rp(inc)}, keluar ${rp(k)}${bill?', ada tagihan':''}" style="--h:${k?Math.round(10+k/max*35):0}%"><strong>${d}</strong><em>${k?short(k):''}</em><span>${inc?'<i class="m"></i>':''}${k?'<i class="k"></i>':''}${bill?'<i class="b"></i>':''}</span></button>`}).join('');
+  const p=calDay?key(calDay):m,list=calDay?S.tx.filter(t=>t.date===p):[],bills=calDay?due(p):[];
+  return`<div class="calhead"><button data-a="calmove" data-id="1" aria-label="Bulan sebelumnya">‹</button><b>${title}</b><button data-a="calmove" data-id="-1" aria-label="Bulan berikutnya">›</button></div>
+  <div class="calsum"><span>Masuk<b class="in">${rp(sum('masuk',m))}</b></span><span>Keluar<b class="out">${rp(sum('keluar',m))}</b></span></div>
+  <div class="cal">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>`<small>${x}</small>`).join('')}${'<i></i>'.repeat(first)}${cells}</div>
+  <div class="calkey"><span><i class="m"></i>Pemasukan</span><span><i class="k"></i>Pengeluaran</span><span><i class="b"></i>Tagihan</span></div>
+  <div class="calpanel"><div class="calhead"><b>${calDay?tgl(p):'Sebulan penuh'}</b>${calDay?'<button class="all" data-a="calday" data-id="0">Lihat sebulan</button>':''}</div>
+  ${donut(p)||'<small>Tidak ada pengeluaran. Pilih tanggal lain.</small>'}
+  ${list.map(t=>`<div class="row"><span>${esc(t.type==='transfer'?'🔁 Transfer':t.cat)}<br><small>${esc(t.note||NM[t.acc]||'')}</small></span><b class="${t.type==='masuk'?'in':t.type==='keluar'?'out':''}">${t.type==='masuk'?'+':t.type==='keluar'?'−':''}${rp(t.amount)}</b></div>`).join('')}
+  ${bills.map(x=>`<div class="row"><span>🔔 ${esc(x.name)}</span><b>${rp(x.amount)}</b></div>`).join('')}</div>`}
 function top3(){const d=CATS.map(c=>[c,sum('keluar',mon(),c)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,5);return d.map(([c,n],i)=>`<div class="row"><span>${['🥇','🥈','🥉'][i]||'▫️'} ${c}</span><b>${rp(n)}</b></div><div class="bar"><i class="rank" style="width:${n/d[0][1]*100}%"></i></div>`).join('')}
 const banner=(cls,label,big,sub,p)=>`<div class="banner ${cls}"><div><small>${label}</small><b>${big}</b><small>${sub}</small></div>${p===undefined?'':`<span class="orb" style="--p:${Math.min(p,100)}"><span>${p}%</span></span>`}</div>`;
 const empty='<section class="card"><small>🌱 Belum ada data. Yuk buat yang pertama.</small></section>';
@@ -248,24 +241,28 @@ Transaksi:()=>`<div class="txtools">
 <small class="txhint">Geser kanan pada item untuk ubah</small>
 <section class="card txlist" id="list">${txRows(found())}</section>`,
 Anggaran:budgetPage,Tagihan:billPage,Target:goalPage,
-Laporan:()=>`<div class="grid">${card('Insight',insight())}${card('Rasio tabungan',gauge())}${card('Masuk vs keluar',bars())}${card('Ke mana uangmu pergi',donut())}${card('Juara pengeluaran',top3())}${card('Kalender masuk & keluar',heat())}${card('Kategori, 3 bulan terakhir',CATS.filter(c=>sum('keluar',mon(),c)+sum('keluar',mon(1),c)).map(c=>`<div class="row"><span>${c}</span><small>${[2,1,0].map(i=>rp(sum('keluar',mon(i),c))).join(' → ')}</small></div>`).join(''))}${card('Sumber pemasukan bulan ini',INC.filter(c=>sum('masuk',mon(),c)).map(c=>`<div class="row"><span>${c}</span><b class="in">${rp(sum('masuk',mon(),c))}</b></div>`).join(''))}</div>`,
-Setelan(){const pick=(a,list,cur)=>list.map(([v,l])=>btn(a,(cur===v?'✓ ':'')+l,v)).join(' ');
-const bgPick=Object.keys(PIN_BGS).map(k=>`<button type="button" data-a="pinbg" data-id="${k}" class="bgswatch ${pinBg===k?'on':''}" style="background:${PIN_BGS[k]}" aria-label="${k}"></button>`).join('');
-return card('Tema',pick('theme',[['terang','Terang'],['gelap','Gelap'],['sistem','Ikuti HP']],S.theme))+card('Ukuran tampilan',pick('size',[['0.9','Kecil'],['1','Normal'],['1.15','Besar'],['1.3','Ekstra']],S.size||'1'))+card('Kerapatan',pick('compact',[['','Lega'],['1','Ringkas']],S.compact||''))+card('Privasi',btn('hide',S.hide?'Tampilkan saldo':'Sembunyikan saldo'))
-+card('PIN & Kunci layar',`<p><small>${pin?'PIN aktif (4 digit)':'PIN belum diatur'}</small></p>
-<label class="row">Kata-kata di layar kunci<input id="pinmsg" value="${esc(pinMsg)}" placeholder="Contoh: Untuk kita berdua"></label>
-<div class="row" style="margin-top:8px">${btn('savepinmsg','Simpan kata-kata')}</div>
-<p style="margin-top:12px"><small>Warna background PIN</small></p>
-<div class="bgrow">${bgPick}</div>
-<p style="margin-top:12px"><small>Atau pilih foto dari galeri</small></p>
-<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
-  <label class="filebtn">${pinPhoto?'Ganti foto':'Pilih foto'}<input type="file" id="pinphoto" accept="image/*" hidden></label>
-  ${pinPhoto?btn('clearphoto','Hapus foto'):''}
-</div>
-${pinPhoto?`<div class="photoprev" style="background-image:url('${pinPhoto}')"></div>`:''}
-<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">${pin?btn('changepin','Ganti PIN')+btn('removepin','Hapus PIN'):btn('setpin','Atur PIN')}</div>`)
-+card('Sinkron 2 HP',`<p><small id="st">${esc(status)}</small></p>${code?`<p><small>Kode kamu (rahasiakan):</small></p><div class="codecopy"><input id="synccode" readonly value="${esc(code)}" onclick="this.select()"><button type="button" data-a="copycode">Salin</button></div><div class="row" style="margin-top:10px">${btn('syncnow','Sinkron sekarang')} ${btn('unlink','Putuskan')}</div>`:`${btn('newcode','Buat kode di HP pertama')}<p><small>Di HP kedua, tempel kodenya. Data di HP kedua akan diganti.</small></p><input id="code" aria-label="Kode sinkron" placeholder="Tempel kode di sini"><div class="row" style="margin-top:8px">${btn('join','Gabung')}</div>`}`)
-+card('Data',btn('backup','Unduh cadangan')+`<label class="row">Pulihkan dari file<input type="file" id="restore" accept=".json,application/json"></label>`+btn('wipe','Kosongkan semua data'))}};
+Laporan:()=>`<div class="grid">${card('Insight',insight())}${card('Rasio tabungan',gauge())}${card('Masuk vs keluar',bars())}${card('Ke mana uangmu pergi',donut())}${card('Juara pengeluaran',top3())}${card('Kalender',heat())}${card('Kategori, 3 bulan terakhir',CATS.filter(c=>sum('keluar',mon(),c)+sum('keluar',mon(1),c)).map(c=>`<div class="row"><span>${c}</span><small>${[2,1,0].map(i=>rp(sum('keluar',mon(i),c))).join(' → ')}</small></div>`).join(''))}${card('Sumber pemasukan bulan ini',INC.filter(c=>sum('masuk',mon(),c)).map(c=>`<div class="row"><span>${c}</span><b class="in">${rp(sum('masuk',mon(),c))}</b></div>`).join(''))}</div>`,
+Setelan(){
+const grp=(h,b)=>`<section class="setgrp"><h2>${h}</h2><div class="setbox">${b}</div></section>`;
+const item=(t,sub,ctl,stack)=>`<div class="setitem${stack?' stack':''}"><div class="settxt"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</div>${ctl}</div>`;
+const seg=(a,list,cur,label)=>`<div class="sseg" role="group" aria-label="${label}">${list.map(([v,l])=>`<button data-a="${a}" data-id="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
+const bgPick=Object.keys(PIN_BGS).map(k=>`<button type="button" data-a="pinbg" data-id="${k}" class="bgswatch ${!pinPhoto&&pinBg===k?'on':''}" style="background:${PIN_BGS[k]}" aria-label="${k}"></button>`).join('');
+return`<div class="setpage">`
++grp('Tampilan',item('Tema','',seg('theme',[['terang','Terang'],['gelap','Gelap'],['sistem','Ikuti HP']],S.theme,'Tema'),1)
++item('Ukuran tampilan','',seg('size',[['0.9','Kecil'],['1','Normal'],['1.15','Besar'],['1.3','Ekstra']],S.size||'1','Ukuran tampilan'),1)
++item('Kerapatan','',seg('compact',[['','Lega'],['1','Ringkas']],S.compact||'','Kerapatan'),1))
++grp('Privasi dan keamanan',item('Saldo',S.hide?'Sedang disembunyikan':'Sedang ditampilkan',btn('hide',S.hide?'Tampilkan':'Sembunyikan'))
++item('PIN 4 digit',pin?'Aktif':'Belum diatur',`<div class="setbtns">${pin?btn('changepin','Ganti')+btn('removepin','Hapus'):btn('setpin','Atur PIN')}</div>`)
++item('Pesan di layar kunci','',`<div class="setinput"><input id="pinmsg" aria-label="Pesan di layar kunci" value="${esc(pinMsg)}" placeholder="Contoh: Untuk kita berdua">${btn('savepinmsg','Simpan')}</div>`,1)
++item('Latar layar kunci','Pilih warna atau foto dari galeri',`<div class="bgrow">${bgPick}</div>${pinPhoto?`<div class="photoprev" style="background-image:url('${pinPhoto}')"></div>`:''}<div class="setbtns"><label class="filebtn">${pinPhoto?'Ganti foto':'Pilih foto'}<input type="file" id="pinphoto" accept="image/*" hidden></label>${pinPhoto?btn('clearphoto','Hapus foto'):''}</div>`,1))
++grp('Sinkronisasi 2 HP',`<div class="setitem"><div class="settxt"><b>Status</b><small id="st">${esc(status)}</small></div></div>`
++(code?item('Kode sinkron','Rahasiakan kode ini',`<div class="setinput"><input id="synccode" aria-label="Kode sinkron" readonly value="${esc(code)}" onclick="this.select()">${btn('copycode','Salin')}</div><div class="setbtns">${btn('syncnow','Sinkron sekarang')}${btn('unlink','Putuskan')}</div>`,1)
+:item('HP pertama','Buat kode untuk dibagikan',btn('newcode','Buat kode'))
++item('HP kedua','Tempel kode dari HP pertama. Data di HP ini akan diganti.',`<div class="setinput"><input id="code" aria-label="Kode sinkron" placeholder="Tempel kode">${btn('join','Gabung')}</div>`,1)))
++grp('Data',item('Cadangan','Simpan salinan data ke file',btn('backup','Unduh'))
++item('Pulihkan','Ambil data dari file cadangan',`<label class="filebtn">Pilih file<input type="file" id="restore" accept=".json,application/json" hidden></label>`))
++grp('Zona berbahaya',item('Hapus semua data','Transaksi, anggaran, tagihan, dan target','<button class="danger" data-a="wipe">Hapus</button>'))
++`</div>`}};
 function render(){theme();$('#nav').innerHTML=['Ringkasan','Laporan','Anggaran','Tagihan','Target','Transaksi'].map(k=>`<button data-a="go" data-id="${k}" class="${['Tagihan','Target'].includes(k)?'extra':k==='Anggaran'?'gap':''}" ${k===page?'aria-current="page"':''}>${k}</button>`).join('');$('#main').innerHTML=`<header><h1>${page==='Ringkasan'?'Halo, ini Duitku-mu':page}</h1><button data-a="go" data-id="Setelan" aria-label="Setelan" ${page==='Setelan'?'aria-current="page"':''}>⚙️</button></header>`+V[page]()}
 const F={tx:[['type','Tipe',['keluar','masuk','transfer']],['amount','Nominal (¥)','number'],['cat','Kategori',CATS],['acc','Dari/ke akun',ACC],['to','Tujuan (khusus transfer)',ACC],['date','Tanggal','date'],['note','Catatan','text']],
 budget:[['cat','Kategori',CATS],['limit','Batas per bulan','number']],bill:[['name','Nama','text'],['amount','Nominal','number'],['due','Jatuh tempo','date'],['repeat','Pengulangan',['bulanan','sekali']]],
@@ -305,7 +302,7 @@ const base=id?o:{type:lastPref.type||'keluar',cat:lastPref.cat||CATS[0],acc:last
 const f={...base,...pre,amount:String((pre.amount??o?.amount)??'')};
 const chip=(k,v,l=v)=>`<button type="button" data-p="${k}" data-v="${v}" aria-pressed="${f[k]===v}">${l}</button>`;
 const draw=()=>{const L=f.type==='masuk'?INC:CATS;if(f.type!=='transfer'&&!L.includes(f.cat))f.cat=L[0];const y=iso(new Date(Date.now()-864e5));
-d.innerHTML=`<i class="grab"></i><div class="seg">${chip('type','keluar','💸 Keluar')}${chip('type','masuk','💰 Masuk')}${chip('type','transfer','🔁 Transfer')}</div>
+d.innerHTML=`<i class="grab"></i><div class="sseg">${chip('type','keluar','💸 Keluar')}${chip('type','masuk','💰 Masuk')}${chip('type','transfer','🔁 Transfer')}</div>
 <output class="amt ${f.type}" aria-live="polite">¥${(+f.amount||0).toLocaleString('en-US')}</output>
 ${f.type==='transfer'?'':`<div class="cats">${L.map(c=>{const i=c.indexOf(' ');return chip('cat',c,`<span>${c.slice(0,i)}</span>${c.slice(i+1)}`)}).join('')}</div>`}
 <div class="chips"><small>${f.type==='transfer'?'Dari':'Akun'}</small>${ACC.map(a=>chip('acc',a,NM[a])).join('')}</div>
@@ -377,7 +374,8 @@ if(a==='dobal'){const v=$('#nb').value;if(v==='')return toast('Isi nominalnya du
 if(a==='save'){const d=$('#dlg');d.innerHTML=`<h2>Setor ke target</h2><label>Nominal (¥)<input id="dep" type="number" min="1" inputmode="numeric"></label><button class="p" data-a="dosave" data-id="${id}">Setor</button> <button data-a="close">Batal</button>`;return d.showModal()}
 if(a==='dosave'){const n=+$('#dep').value,g=S.goal.find(g=>g.id===id);if(!(n>0)||!g)return toast('Isi nominal lebih dari 0');g.saved+=n;g.u=Date.now();$('#dlg').close();toast('Setoran dicatat')}
 if(a==='backup')return download('duitku-cadangan.json',JSON.stringify(S),'application/json');
-if(a==='day'){const masuk=+(b.dataset.masuk||0),keluar=+id,bills=b.dataset.bills||'';return toast(`Tgl ${k}: 💰 ${rp(masuk)} · 💸 ${rp(keluar)}${bills?' · 🔔 '+bills:''}`)}
+if(a==='calday'){calDay=calDay===+id?0:+id;return render()}
+if(a==='calmove'){calBack+=+id;calDay=0;return render()}
 if(a==='csv'){const rows=[['tanggal','tipe','kategori','akun','tujuan','nominal','catatan'],...[...S.tx].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>[t.date,t.type,t.cat,NM[t.acc],t.type==='transfer'?NM[t.to]:'',t.amount,t.note])];download('duitku.csv','\ufeff'+rows.map(r=>r.map(c=>`"${String(c).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv');return}
 /* Fitur baru */
 if(a==='repeatlast'){const t=[...S.tx].sort((a,b)=>(b.u||0)-(a.u||0))[0];if(!t)return toast('Belum ada transaksi');return form('tx',null,{type:t.type,cat:t.cat,acc:t.acc,to:t.to,amount:t.amount,note:t.note})}
