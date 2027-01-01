@@ -280,3 +280,29 @@ button.p {
 .codecopy{display:flex;gap:8px;align-items:center;margin:8px 0}
 .codecopy input{flex:1;min-width:0;font-family:ui-monospace,monospace;font-size:13px;letter-spacing:.02em;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);user-select:all}
 .codecopy button{flex:none;font-weight:700;border-radius:12px;padding:10px 14px;background:var(--ink);color:var(--bg);border:0;min-height:44px}
+
+/* Kalender dengan nominal + tagihan */
+.heat2{gap:4px}
+.heat2 button.heatcell{
+  aspect-ratio:auto;
+  min-height:52px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  gap:1px;
+  padding:4px 2px 3px;
+  border-radius:12px;
+  border:1px solid color-mix(in srgb,var(--line) 70%,transparent);
+  font-size:11px;
+  line-height:1.1;
+  overflow:hidden;
+}
+.heat2 button.heatcell strong{font-size:12px;font-weight:800}
+.heat2 button.heatcell em{font-style:normal;font-size:9px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.heat2 button.heatcell em.m{color:#0b8f78}
+.heat2 button.heatcell em.k{color:#c9305c}
+.heat2 button.heatcell em.b{font-size:10px}
+:root[data-t=dark] .heat2 button.heatcell em.m{color:#5eead4}
+:root[data-t=dark] .heat2 button.heatcell em.k{color:#fb7185}
+.heat2 button.hasbill{box-shadow:inset 0 0 0 1.5px #f59e0b}

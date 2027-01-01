@@ -115,21 +115,32 @@ function bars(){const M=[5,4,3,2,1,0].map(mon),v=M.map(m=>[sum('masuk',m),sum('k
 return`<div class="bars">${M.map((m,i)=>`<div><span>${v[i].map((n,j)=>`<i class="${j?'b':'a'}" style="height:${n/max*100}%" title="${rp(n)}" aria-label="${j?'Keluar':'Masuk'} ${rp(n)}"></i>`).join('')}</span><small>${new Date(m+'-01T00:00').toLocaleDateString('id-ID',{month:'short'})}</small></div>`).join('')}</div><small class="in">● Masuk</small> <small class="out">● Keluar</small>`}
 function heat(){
   const d=new Date(),n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),first=(new Date(d.getFullYear(),d.getMonth(),1).getDay()+6)%7;
+  const m=mon();
+  const billByDay={};
+  (S.bill||[]).forEach(b=>{if(b.paid==='lunas')return;if(!b.due||!b.due.startsWith(m))return;const day=+b.due.slice(8);(billByDay[day]=billByDay[day]||[]).push(b)});
+  const short=n=>{if(!n)return'';if(n>=10000)return Math.round(n/1000)+'k';if(n>=1000)return(n/1000).toFixed(n%1000?1:0)+'k';return String(n)};
   const days=Array.from({length:n},(_,i)=>{
-    const ds=mon()+'-'+String(i+1).padStart(2,'0');
-    return{day:i+1,keluar:sum('keluar',ds),masuk:sum('masuk',ds)};
+    const day=i+1,ds=m+'-'+String(day).padStart(2,'0');
+    return{day,keluar:sum('keluar',ds),masuk:sum('masuk',ds),bills:billByDay[day]||[]};
   });
   const maxK=Math.max(1,...days.map(x=>x.keluar)),maxM=Math.max(1,...days.map(x=>x.masuk));
-  return`<div class="heat">${['S','S','R','K','J','S','M'].map(x=>`<small>${x}</small>`).join('')}${'<i></i>'.repeat(first)}${days.map(x=>{
-    const hasK=x.keluar>0,hasM=x.masuk>0;
-    let bg='var(--line)';
-    if(hasK&&hasM)bg=`linear-gradient(135deg,rgba(45,212,191,${.25+x.masuk/maxM*.55}),rgba(236,72,153,${.25+x.keluar/maxK*.55}))`;
-    else if(hasK)bg=`rgba(236,72,153,${.2+x.keluar/maxK*.65})`;
-    else if(hasM)bg=`rgba(45,212,191,${.2+x.masuk/maxM*.65})`;
-    return`<button data-a="day" data-id="${x.keluar}" data-masuk="${x.masuk}" data-k="${x.day}" aria-label="Tanggal ${x.day}" style="background:${bg}">${x.day}</button>`;
+  return`<div class="heat heat2">${['S','S','R','K','J','S','M'].map(x=>`<small>${x}</small>`).join('')}${'<i></i>'.repeat(first)}${days.map(x=>{
+    const hasK=x.keluar>0,hasM=x.masuk>0,hasB=x.bills.length>0;
+    let bg='transparent',cls='heatcell';
+    if(hasK&&hasM)bg=`linear-gradient(135deg,rgba(45,212,191,.35),rgba(236,72,153,.35))`;
+    else if(hasK)bg=`rgba(236,72,153,${.18+x.keluar/maxK*.55})`;
+    else if(hasM)bg=`rgba(45,212,191,${.18+x.masuk/maxM*.55})`;
+    if(hasB)cls+=' hasbill';
+    const marks=[hasM?`<em class="m">+${short(x.masuk)}</em>`:'',hasK?`<em class="k">-${short(x.keluar)}</em>`:'',hasB?`<em class="b">🔔</em>`:''].filter(Boolean).join('');
+    const billNames=x.bills.map(b=>b.name).join(', ');
+    return`<button class="${cls}" data-a="day" data-id="${x.keluar}" data-masuk="${x.masuk}" data-k="${x.day}" data-bills="${esc(billNames)}" aria-label="Tanggal ${x.day}" style="background:${bg}"><strong>${x.day}</strong>${marks}</button>`;
   }).join('')}</div>
-  <div class="row" style="margin-top:8px;gap:12px"><small><span style="color:#2dd4bf">●</span> Pemasukan</small><small><span style="color:#ec4899">●</span> Pengeluaran</small><small><span style="background:linear-gradient(135deg,#2dd4bf,#ec4899);-webkit-background-clip:text;color:transparent">●</span> Keduanya</small></div>
-  <small>Ketuk tanggal untuk melihat nominal masuk & keluar.</small>`}
+  <div class="row" style="margin-top:10px;gap:10px;flex-wrap:wrap">
+    <small><span style="color:#2dd4bf">●</span> Pemasukan</small>
+    <small><span style="color:#ec4899">●</span> Pengeluaran</small>
+    <small>🔔 Jatuh tempo tagihan</small>
+  </div>
+  <small>Ketuk tanggal untuk detail nominal & tagihan.</small>`}
 function top3(){const d=CATS.map(c=>[c,sum('keluar',mon(),c)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,5);return d.map(([c,n],i)=>`<div class="row"><span>${['🥇','🥈','🥉'][i]||'▫️'} ${c}</span><b>${rp(n)}</b></div><div class="bar"><i class="rank" style="width:${n/d[0][1]*100}%"></i></div>`).join('')}
 const banner=(cls,label,big,sub,p)=>`<div class="banner ${cls}"><div><small>${label}</small><b>${big}</b><small>${sub}</small></div>${p===undefined?'':`<span class="orb" style="--p:${Math.min(p,100)}"><span>${p}%</span></span>`}</div>`;
 const empty='<section class="card"><small>🌱 Belum ada data. Yuk buat yang pertama.</small></section>';
@@ -268,7 +279,7 @@ if(a==='dobal'){const v=$('#nb').value;if(v==='')return toast('Isi nominalnya du
 if(a==='save'){const d=$('#dlg');d.innerHTML=`<h2>Setor ke target</h2><label>Nominal (¥)<input id="dep" type="number" min="1" inputmode="numeric"></label><button class="p" data-a="dosave" data-id="${id}">Setor</button> <button data-a="close">Batal</button>`;return d.showModal()}
 if(a==='dosave'){const n=+$('#dep').value,g=S.goal.find(g=>g.id===id);if(!(n>0)||!g)return toast('Isi nominal lebih dari 0');g.saved+=n;g.u=Date.now();$('#dlg').close();toast('Setoran dicatat')}
 if(a==='backup')return download('duitku-cadangan.json',JSON.stringify(S),'application/json');
-if(a==='day'){const masuk=+(b.dataset.masuk||0),keluar=+id;return toast(`Tgl ${k}: 💰 ${rp(masuk)} · 💸 ${rp(keluar)}`)}
+if(a==='day'){const masuk=+(b.dataset.masuk||0),keluar=+id,bills=b.dataset.bills||'';return toast(`Tgl ${k}: 💰 ${rp(masuk)} · 💸 ${rp(keluar)}${bills?' · 🔔 '+bills:''}`)}
 if(a==='csv'){const rows=[['tanggal','tipe','kategori','akun','tujuan','nominal','catatan'],...[...S.tx].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>[t.date,t.type,t.cat,NM[t.acc],t.type==='transfer'?NM[t.to]:'',t.amount,t.note])];download('duitku.csv','\ufeff'+rows.map(r=>r.map(c=>`"${String(c).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv');return}
 /* Fitur baru */
 if(a==='repeatlast'){const t=[...S.tx].sort((a,b)=>(b.u||0)-(a.u||0))[0];if(!t)return toast('Belum ada transaksi');return form('tx',null,{type:t.type,cat:t.cat,acc:t.acc,to:t.to,amount:t.amount,note:t.note})}
