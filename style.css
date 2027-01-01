@@ -275,3 +275,8 @@ button.p {
 .hero-foot{margin-top:12px;padding-top:10px;border-top:1px solid #ffffff22}
 .hero-foot small{opacity:.9;font-size:12px;line-height:1.4}
 .hero .bal{margin:4px 0 2px}
+
+/* Salin kode sync */
+.codecopy{display:flex;gap:8px;align-items:center;margin:8px 0}
+.codecopy input{flex:1;min-width:0;font-family:ui-monospace,monospace;font-size:13px;letter-spacing:.02em;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);user-select:all}
+.codecopy button{flex:none;font-weight:700;border-radius:12px;padding:10px 14px;background:var(--ink);color:var(--bg);border:0;min-height:44px}
