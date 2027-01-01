@@ -547,3 +547,51 @@ em.ms.ok{background:color-mix(in srgb,var(--sage) 18%,transparent);color:var(--s
   .chk{width:18px;height:18px}
   .card.txlist .txrow.selrow{padding-left:12px}
 }
+
+/* ---------- Tabel padat, kategori, pencarian, cetak ---------- */
+.dense{padding:0;overflow:hidden}
+.drow{display:grid;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px;min-width:0}
+.drow:last-child{border-bottom:0}
+.drow.head{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;padding:10px 16px;background:var(--bg)}
+.drow .r{text-align:right;font-variant-numeric:tabular-nums}
+.drow .strong{font-weight:800}
+.drow .dcat{display:flex;align-items:center;gap:8px;min-width:0;font-weight:700}
+.drow .dcat small{font-weight:500}
+.drow .ico{font-size:18px;line-height:1}
+.drow .dact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.drow .dact button{min-height:32px;padding:4px 10px;font-size:12.5px;border-radius:10px}
+.drow .dbarc{display:flex;align-items:center;gap:8px}
+.drow .dbarc .bar{flex:1;margin:0}
+.drow .dbarc small{min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.drow.bud{grid-template-columns:minmax(0,2fr) 120px 120px 120px minmax(0,1.5fr) 250px}
+.drow.bil{grid-template-columns:120px minmax(0,2fr) 130px 130px 250px}
+.drow.bud.o .strong{color:var(--coral)}
+.drow.bil.ok{opacity:.6}
+.catchips{display:flex;flex-wrap:wrap;gap:8px}
+.catchip{display:inline-flex;align-items:center;gap:4px;padding:5px 5px 5px 12px;border-radius:999px;background:var(--bg);font-size:13px;font-weight:600}
+.catchip .x{min-height:26px;width:26px;height:26px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--mute)}
+.catchip .x .ic{width:14px;height:14px}
+.gres{display:flex;flex-direction:column;gap:4px;margin-top:12px}
+.gh{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:10px 2px 4px}
+.gitem{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg);border-color:transparent;border-radius:14px;padding:10px 12px;min-height:0}
+.gitem>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gitem small{display:block}
+.gitem b{font-variant-numeric:tabular-nums;white-space:nowrap}
+#printarea{display:none}
+@media (max-width:899px){
+  .drow.head{display:none}
+  .drow.bud,.drow.bil{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;padding:14px}
+  .drow .dcell[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute);font-weight:600;margin-bottom:1px}
+  .drow .dcell.dcat[data-l]::before{display:none}
+  .drow .dcat,.drow .dbarc,.drow .dact{grid-column:1/-1}
+  .drow .dact{justify-content:flex-start}
+}
+@media print{
+  body>*:not(#printarea){display:none!important}
+  #printarea{display:block!important;color:#000;background:#fff;font:12px/1.45 sans-serif;padding:8px}
+  #printarea h1{font-size:18px;margin:0 0 4px}
+  #printarea h2{font-size:14px;margin:16px 0 6px}
+  .ptab{width:100%;border-collapse:collapse;margin-bottom:8px}
+  .ptab th,.ptab td{border-bottom:1px solid #ccc;padding:5px 6px;text-align:left}
+  .ptab .r{text-align:right}
+}

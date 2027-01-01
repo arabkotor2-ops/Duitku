@@ -1,13 +1,10 @@
 {
-  "name": "Duitku — Keuangan Pribadi",
+  "name": "Duitku",
   "short_name": "Duitku",
-  "description": "Aplikasi pencatatan keuangan pribadi: transaksi, anggaran, tagihan, target tabungan, dan utang/piutang.",
-  "id": "./",
   "lang": "id",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#f6f4ef",
   "theme_color": "#0f1c3a",
   "icons": [
