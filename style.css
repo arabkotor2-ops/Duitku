@@ -595,3 +595,9 @@ em.ms.ok{background:color-mix(in srgb,var(--sage) 18%,transparent);color:var(--s
   .ptab th,.ptab td{border-bottom:1px solid #ccc;padding:5px 6px;text-align:left}
   .ptab .r{text-align:right}
 }
+
+/* Perkiraan saldo & batalkan hapus */
+.proj{display:flex;flex-direction:column;gap:4px}
+.proj strong{font-size:1.6rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#toast.undo-on{pointer-events:auto;white-space:normal;overflow:visible;display:flex;align-items:center;gap:12px;border-radius:18px}
+#toast .undo{background:none;border:0;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:0}
