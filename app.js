@@ -164,9 +164,30 @@ function render(){theme();$('#nav').innerHTML=['Ringkasan','Laporan','Anggaran',
 const F={tx:[['type','Tipe',['keluar','masuk','transfer']],['amount','Nominal (¥)','number'],['cat','Kategori',CATS],['acc','Dari/ke akun',ACC],['to','Tujuan (khusus transfer)',ACC],['date','Tanggal','date'],['note','Catatan','text']],
 budget:[['cat','Kategori',CATS],['limit','Batas per bulan','number']],bill:[['name','Nama','text'],['amount','Nominal','number'],['due','Jatuh tempo','date'],['repeat','Pengulangan',['bulanan','sekali']]],
 goal:[['name','Nama (dana darurat, liburan, rumah, pendidikan)','text'],['target','Target','number'],['saved','Terkumpul','number'],['monthly','Setoran per bulan','number'],['deadline','Tenggat','date']]};
-function payBill(id,acc){const x=S.bill.find(x=>x.id===id);if(!x||x.paid==='lunas')return;const u=Date.now();x.paid='lunas';x.u=u;S.tx=S.tx.filter(t=>t.id!=='pay-'+id);S.tx.push({id:'pay-'+id,u,date:iso(),type:'keluar',cat:CATS[6],amount:x.amount,note:x.name,acc,to:''});
-if(x.repeat==='bulanan'&&!S.bill.some(n=>n.id===id+'n')){const[y,m,d]=x.due.split('-').map(Number),day=x.day||d;S.bill.push({...x,id:id+'n',u,day,paid:'belum',due:iso(new Date(y,m,Math.min(day,new Date(y,m+1,0).getDate())))})}toast('Lunas, tercatat dari '+NM[acc])}
-function unpayBill(id){const x=S.bill.find(x=>x.id===id),n=S.bill.find(n=>n.id===id+'n');if(!x)return;if(n&&n.paid==='lunas')return toast('Batalkan tagihan bulan berikutnya dulu');const u=Date.now();S.gone=S.gone||{};S.gone['pay-'+id]=u;if(n)S.gone[n.id]=u;S.tx=S.tx.filter(t=>t.id!=='pay-'+id);S.bill=S.bill.filter(b=>b.id!==id+'n');x.paid='belum';x.u=u;toast('Status lunas dibatalkan')}
+function payBill(id,acc){
+  const x=S.bill.find(x=>x.id===id);
+  if(!x||x.paid==='lunas')return;
+  const u=Date.now();
+  /* catat transaksi pengeluaran */
+  S.tx=S.tx.filter(t=>t.id!=='pay-'+id);
+  S.tx.push({id:'pay-'+id,u,date:iso(),type:'keluar',cat:CATS[6],amount:x.amount,note:x.name,acc,to:''});
+  /* jika bulanan, buat tagihan bulan berikutnya */
+  if(x.repeat==='bulanan'){
+    const[y,m,d]=x.due.split('-').map(Number),day=x.day||d;
+    const nextDue=iso(new Date(y,m,Math.min(day,new Date(y,m+1,0).getDate())));
+    const nextId=uid();
+    S.bill.push({...x,id:nextId,u,day,paid:'belum',due:nextDue});
+  }
+  /* hapus tagihan yang sudah lunas */
+  S.gone=S.gone||{};
+  S.gone[id]=u;
+  S.bill=S.bill.filter(b=>b.id!==id);
+  toast('Lunas & dihapus · tercatat dari '+NM[acc]);
+}
+function unpayBill(id){
+  /* fitur batalkan tidak lagi relevan karena lunas langsung dihapus */
+  toast('Tagihan lunas sudah dihapus. Buat ulang jika perlu.');
+}
 function download(name,text,type){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([text],{type}));l.download=name;l.click()}
 function restore(text){let d;try{d=JSON.parse(text)}catch{}if(!d||!d.open)return toast('File cadangan tidak valid');const need=['tx','budget','bill','goal'];if(!need.every(k=>Array.isArray(d[k])&&d[k].every(x=>x&&typeof x.id==='string')))return toast('File cadangan tidak valid');if(!Array.isArray(d.fav))d.fav=[];const u=Date.now();K.forEach(k=>{const src=d[k]||[];S[k]=merge({...S,[k]:S[k]||[]},{...S,[k]:src.map(x=>({...x,u}))})[k]});need.concat(['fav']).forEach(k=>(d[k]||[]).forEach(x=>delete S.gone?.[x.id]));K.forEach(k=>{const ids=new Set((S[k]||[]).map(x=>x.id));(d[k]||[]).forEach(x=>{if(!ids.has(x.id))S[k].push({...x,u})})});S.open=d.open;S.openU=u;if(d.note!=null){S.note=d.note;S.noteU=u}save();render();toast('Data dipulihkan')}
 /* Preferensi terakhir (mempermudah input berikutnya) */
