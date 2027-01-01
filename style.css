@@ -307,21 +307,28 @@ button.p {
 :root[data-t=dark] .heat2 button.heatcell em.k{color:#fb7185}
 .heat2 button.hasbill{box-shadow:inset 0 0 0 1.5px #f59e0b}
 
-/* Layar PIN */
-#lock{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:24px;color:#fff}
-#lock.show{display:flex}
-#lock.shake .lockbox{animation:lockshake .4s ease}
-@keyframes lockshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
-.lockbox{width:min(320px,100%);text-align:center}
-.lockmsg{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;margin:0 0 28px;text-shadow:0 2px 12px #0006}
-.lockdots{display:flex;justify-content:center;gap:14px;margin-bottom:28px}
-.lockdots i{width:14px;height:14px;border-radius:50%;border:2px solid #fff9;background:transparent;transition:.15s}
-.lockdots i.on{background:#fff;border-color:#fff;transform:scale(1.15)}
-.lockpad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:260px;margin:0 auto}
-.lockpad button{height:64px;border-radius:50%;border:0;background:#ffffff22;color:#fff;font-size:1.5rem;font-weight:700;backdrop-filter:blur(8px)}
-.lockpad button:active{background:#ffffff44;transform:scale(.94)}
-.lockpad span{height:64px}
-.lockhint{display:block;margin-top:20px;opacity:.7;font-size:13px}
+/* Layar PIN — modern */
+#lock{position:fixed;inset:0;z-index:9999;display:none;align-items:flex-end;justify-content:center;padding:0 0 env(safe-area-inset-bottom);color:#fff;overflow:hidden}
+#lock.show{display:flex;animation:lockin .45s ease}
+@keyframes lockin{from{opacity:0}to{opacity:1}}
+#lock.shake .lockcard{animation:lockshake .4s ease}
+@keyframes lockshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+.lockglow{position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%);top:12%;left:50%;transform:translateX(-50%);pointer-events:none;filter:blur(8px)}
+.lockbox{position:relative;z-index:1;width:100%;max-width:420px;padding:20px 20px 28px;display:flex;flex-direction:column;align-items:center}
+.locktop{text-align:center;margin-bottom:18px;text-shadow:0 4px 24px #0008}
+.locktime{font-size:clamp(3rem,12vw,4.2rem);font-weight:800;letter-spacing:-.04em;line-height:1}
+.lockdate{font-size:14px;opacity:.85;font-weight:600;margin-top:4px;text-transform:capitalize}
+.lockcard{width:100%;background:rgba(255,255,255,.12);backdrop-filter:blur(28px) saturate(1.4);-webkit-backdrop-filter:blur(28px) saturate(1.4);border:1px solid rgba(255,255,255,.22);border-radius:32px;padding:22px 18px 18px;box-shadow:0 24px 60px -20px #000a,inset 0 1px 0 #fff3;text-align:center}
+.lockmsg{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;margin:0 0 18px;line-height:1.3}
+.lockdots{display:flex;justify-content:center;gap:16px;margin-bottom:22px}
+.lockdots i{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);background:transparent;transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .15s,border-color .15s,box-shadow .15s}
+.lockdots i.on{background:#fff;border-color:#fff;transform:scale(1.25);box-shadow:0 0 12px #fff8}
+.lockpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:0 auto}
+.lockpad button{height:62px;border-radius:20px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:1.35rem;font-weight:700;backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 #fff2;transition:transform .12s,background .12s}
+.lockpad button b{font-weight:700}
+.lockpad button:active{background:rgba(255,255,255,.32);transform:scale(.92)}
+.lockpad span{height:62px}
+.lockhint{display:block;margin-top:14px;opacity:.65;font-size:12px;font-weight:600;letter-spacing:.02em}
 .bgrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 .bgswatch{width:44px;height:44px;border-radius:12px;border:2px solid transparent;padding:0;min-height:0}
 .bgswatch.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
@@ -329,5 +336,46 @@ button.p {
 /* Foto background PIN */
 .filebtn{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;min-height:44px}
 .photoprev{margin-top:10px;height:120px;border-radius:16px;background-size:cover;background-position:center;border:1px solid var(--line)}
-#lock .lockscrim{position:absolute;inset:0;background:linear-gradient(180deg,#0008 0%,#0005 40%,#000a 100%);pointer-events:none}
+#lock .lockscrim{position:absolute;inset:0;background:linear-gradient(180deg,#0006 0%,#0003 35%,#0009 100%);pointer-events:none}
 #lock .lockbox{position:relative;z-index:1}
+
+/* Transaksi modern */
+.txtools{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
+.txtools #q{width:100%;border-radius:16px;padding:12px 16px;border:1px solid var(--line);background:var(--card);font-size:15px;min-height:48px;box-shadow:var(--shadow)}
+.txfilters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.txfilters select,.txfilters input[type=month]{flex:1;min-width:110px;border-radius:14px;min-height:42px}
+.txhint{display:block;margin:4px 0 10px;font-size:12px}
+.txlist{padding:8px !important}
+.txrow{display:flex;align-items:center;gap:12px;padding:12px 10px;border-radius:16px;margin:2px 0;transition:background .15s,transform .2s}
+.txrow:active{background:color-mix(in srgb,var(--line) 40%,transparent)}
+.txico{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--line) 55%,var(--card))}
+.txico.keluar{background:color-mix(in srgb,var(--coral) 16%,var(--card))}
+.txico.masuk{background:color-mix(in srgb,var(--sage) 18%,var(--card))}
+.txico.transfer{background:color-mix(in srgb,#8b5cf6 16%,var(--card))}
+.txinfo{flex:1;min-width:0}
+.txinfo b{display:block;font-size:14px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txinfo small{display:block;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.txamt{flex:none;text-align:right}
+.txamt b{display:block;font-size:14px;font-weight:800;letter-spacing:-.02em}
+.txamt span{display:flex;justify-content:flex-end;gap:4px;margin-top:4px}
+.txamt button{font-size:11px;min-height:28px;padding:2px 8px;border-radius:10px}
+.txempty{text-align:center;padding:36px 16px;color:var(--mute)}
+.txempty span{font-size:32px;display:block;margin-bottom:8px}
+.txempty p{margin:0;font-weight:700;color:var(--ink)}
+.txempty small{font-size:12px}
+
+/* Form catat lebih modern */
+dialog.catat{border-radius:28px 28px 0 0;border:0;padding:10px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -20px 50px -20px #0005;width:min(440px,100vw)}
+dialog.catat .grab{width:40px;height:5px;border-radius:10px;background:var(--line);margin:4px auto 12px;display:block}
+.seg{border-radius:16px;padding:5px;gap:5px;background:color-mix(in srgb,var(--line) 70%,transparent)}
+.seg button{border-radius:12px;padding:10px 6px;font-size:13px}
+.seg [aria-pressed=true]{background:var(--card);box-shadow:0 4px 14px -6px #0005;font-weight:800}
+.amt{font-size:clamp(2.4rem,9vw,3.2rem);margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.pad{gap:8px;margin:10px 0}
+.pad button{border-radius:16px;min-height:52px;font-size:1.35rem;background:color-mix(in srgb,var(--line) 40%,var(--card));border:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.pad button:active{transform:scale(.92);background:color-mix(in srgb,var(--line) 70%,var(--card))}
+.quickamt button{border-radius:14px;background:color-mix(in srgb,#8b5cf6 12%,var(--card));border-color:color-mix(in srgb,#8b5cf6 25%,var(--line));color:var(--ink)}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.cats button{border-radius:14px;padding:8px 10px;font-size:12px}
+.act button{border-radius:16px;min-height:48px;font-weight:700}
+.act button.p{border-radius:16px}

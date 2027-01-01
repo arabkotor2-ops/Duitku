@@ -37,7 +37,20 @@ function showLock(){
   let ov=document.getElementById('lock');
   if(!ov){ov=document.createElement('div');ov.id='lock';document.body.appendChild(ov)}
   ov.style.background=lockBgStyle();
-  ov.innerHTML=`<div class="lockscrim"></div><div class="lockbox"><p class="lockmsg">${esc(pinMsg)}</p><div class="lockdots">${[0,1,2,3].map(i=>`<i class="${pinBuf.length>i?'on':''}"></i>`).join('')}</div><div class="lockpad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(n=>n===''?'<span></span>':`<button type="button" data-pin="${n}">${n}</button>`).join('')}</div><small class="lockhint">Masukkan PIN 4 digit</small></div>`;
+  const now=new Date();
+  const jam=now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+  const tgl=now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'});
+  ov.innerHTML=`<div class="lockscrim"></div>
+  <div class="lockglow"></div>
+  <div class="lockbox">
+    <div class="locktop"><div class="locktime">${jam}</div><div class="lockdate">${tgl}</div></div>
+    <div class="lockcard">
+      <p class="lockmsg">${esc(pinMsg)}</p>
+      <div class="lockdots">${[0,1,2,3].map(i=>`<i class="${pinBuf.length>i?'on':''}"></i>`).join('')}</div>
+      <div class="lockpad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(n=>n===''?'<span></span>':`<button type="button" data-pin="${n}"><b>${n}</b></button>`).join('')}</div>
+      <small class="lockhint">Masukkan PIN 4 digit</small>
+    </div>
+  </div>`;
   ov.className='show';
   ov.onclick=e=>{
     const b=e.target.closest('[data-pin]');if(!b)return;
@@ -138,7 +151,15 @@ const budgetList=()=>[...new Map([...S.budget].sort((a,b)=>(a.u||0)-(b.u||0)).ma
 const budgets=edit=>budgetList().map(b=>{const u=sum('keluar',mon(),b.cat),p=u/b.limit*100;return`<div class="row"><span>${esc(b.cat)} ${p>=100?'⛔':p>=80?'⚠️':''}</span><small>${rp(u)} / ${rp(b.limit)} · sisa ${rp(b.limit-u)}</small></div><div class="bar"><i class="${p>=100?'o':p>=80?'w':''}" style="width:${Math.min(p,100)}%"></i></div>${edit?`<div class="row">${[1,2,3].filter(i=>sum('keluar',mon(i),b.cat)>b.limit).length>1?'<small>💡 Sering lewat. Coba naikkan batas atau kurangi frekuensi.</small>':'<span></span>'}${acts('budget',b.id)}</div>`:''}`}).join('');
 const bills=edit=>[...S.bill].sort((a,b)=>a.due.localeCompare(b.due)).map(b=>{const n=Math.round((new Date(b.due)-new Date(iso()))/864e5),s=b.paid==='lunas'?'✅ Lunas':n<0?'⛔ Terlambat':n===0?'🔔 Hari ini':n<=3?'🔔 H-'+n:'Belum';return`<div class="row"><span>${esc(b.name)}<br><small>${tgl(b.due)} · ${s} · ${b.repeat}</small></span><span>${rp(b.amount)} ${b.paid==='lunas'?btn('unpay','Batalkan',b.id):btn('pay','Lunas',b.id)}</span>${edit?acts('bill',b.id):''}</div>`}).join('');
 const goals=edit=>S.goal.map(g=>{const p=Math.min(100,Math.round(g.saved/g.target*100)),n=Math.ceil(Math.max(0,g.target-g.saved)/g.monthly);return`<div class="row"><span class="ring" style="--p:${p}"><span>${p}%</span></span><span style="flex:1">${esc(g.name)}<br><small>${rp(g.saved)} dari ${rp(g.target)}<br>${n?'± '+n+' bulan lagi':'Tercapai 🎉'} · tenggat ${tgl(g.deadline)}</small></span>${btn('save','＋ Setor',g.id)}${edit?acts('goal',g.id):''}</div>`}).join('');
-const txRows=list=>list.map(t=>`<div class="row swipe" data-id="${t.id}"><span>${t.type==='transfer'?'🔁 Transfer':esc(t.cat)}<br><small>${tgl(t.date)} · ${esc(NM[t.acc]||t.acc)}${t.type==='transfer'?' → '+esc(NM[t.to]||t.to):''} · ${esc(t.note)}</small></span><b class="${t.type==='masuk'?'in':t.type==='keluar'?'out':''}">${t.type==='keluar'?'−':''}${rp(t.amount)}</b>${acts('tx',t.id)}</div>`).join('');
+const txRows=list=>list.map(t=>{
+  const icon=t.type==='transfer'?'🔁':(t.cat||'✨').slice(0,2);
+  const title=t.type==='transfer'?'Transfer':esc(t.cat);
+  const sub=[tgl(t.date),NM[t.acc]||t.acc,t.type==='transfer'?'→ '+(NM[t.to]||t.to):'',t.note].filter(Boolean).join(' · ');
+  return`<div class="txrow swipe" data-id="${t.id}">
+    <div class="txico ${t.type}">${icon}</div>
+    <div class="txinfo"><b>${title}</b><small>${esc(sub)}</small></div>
+    <div class="txamt"><b class="${t.type==='masuk'?'in':t.type==='keluar'?'out':''}">${t.type==='keluar'?'−':t.type==='masuk'?'+':''}${rp(t.amount)}</b>${acts('tx',t.id)}</div>
+  </div>`}).join('')||'<div class="txempty"><span>✨</span><p>Belum ada transaksi</p><small>Ketuk tombol + untuk mencatat</small></div>';
 const found=()=>S.tx.filter(t=>(!ftype||t.type===ftype)&&t.date.startsWith(fm)&&[t.cat,t.note,t.acc,NM[t.acc],t.date].join(' ').toLowerCase().includes(q.toLowerCase())).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,100);
 function insight(){const d=n=>iso(new Date(Date.now()-n*864e5)),w=(a,b)=>S.tx.filter(t=>t.type==='keluar'&&t.cat===CATS[0]&&t.date>d(a)&&t.date<=d(b)).reduce((s,t)=>s+t.amount,0),now=w(7,0),old=w(14,7);
 return(old?`Pengeluaran makan 7 hari terakhir ${now>old?'naik':'turun'} ${Math.abs(Math.round((now-old)/old*100))}%.`:'Catat beberapa minggu untuk melihat tren.')+` Rata-rata harian bulan ini ${rp(sum('keluar',mon())/new Date().getDate())}.`}
@@ -216,7 +237,16 @@ ${lastTx?`<div class="row" style="margin-top:10px">${btn('repeatlast','↺ Ulang
 <section class="card" style="margin-bottom:14px"><h2>Favorit</h2><div class="favgrid">${favs}</div></section>
 <section class="card" style="margin-bottom:14px"><h2>Catatan cepat</h2><textarea id="quicknote" rows="2" placeholder="Tulis catatan bersama…">${esc(S.note||'')}</textarea><div class="row"><button data-a="savenote" class="p">Simpan catatan</button></div></section>
 <div class="grid">${card('Arus kas',flow())}${card('Pengeluaran bulan ini',donut())}${card('Anggaran',budgets())}${card('Tagihan terdekat',bills())}${card('Target',goals())}</div>`},
-Transaksi:()=>`<div class="row"><input id="q" placeholder="Cari catatan, kategori, akun" aria-label="Cari" value="${esc(q)}"><select id="ft" aria-label="Tipe">${['','masuk','keluar','transfer'].map(x=>`<option value="${x}" ${x===ftype?'selected':''}>${x||'semua tipe'}</option>`).join('')}</select><input id="fm" type="month" aria-label="Bulan" value="${fm}">${btn('csv','Ekspor CSV')}</div><small>Geser kanan untuk ubah.</small><section class="card" id="list">${txRows(found())}</section>`,
+Transaksi:()=>`<div class="txtools">
+  <input id="q" placeholder="🔍 Cari transaksi…" aria-label="Cari" value="${esc(q)}">
+  <div class="txfilters">
+    <select id="ft" aria-label="Tipe">${['','masuk','keluar','transfer'].map(x=>`<option value="${x}" ${x===ftype?'selected':''}>${x||'Semua tipe'}</option>`).join('')}</select>
+    <input id="fm" type="month" aria-label="Bulan" value="${fm}">
+    ${btn('csv','Ekspor')}
+  </div>
+</div>
+<small class="txhint">Geser kanan pada item untuk ubah</small>
+<section class="card txlist" id="list">${txRows(found())}</section>`,
 Anggaran:budgetPage,Tagihan:billPage,Target:goalPage,
 Laporan:()=>`<div class="grid">${card('Insight',insight())}${card('Rasio tabungan',gauge())}${card('Masuk vs keluar',bars())}${card('Ke mana uangmu pergi',donut())}${card('Juara pengeluaran',top3())}${card('Kalender masuk & keluar',heat())}${card('Kategori, 3 bulan terakhir',CATS.filter(c=>sum('keluar',mon(),c)+sum('keluar',mon(1),c)).map(c=>`<div class="row"><span>${c}</span><small>${[2,1,0].map(i=>rp(sum('keluar',mon(i),c))).join(' → ')}</small></div>`).join(''))}${card('Sumber pemasukan bulan ini',INC.filter(c=>sum('masuk',mon(),c)).map(c=>`<div class="row"><span>${c}</span><b class="in">${rp(sum('masuk',mon(),c))}</b></div>`).join(''))}</div>`,
 Setelan(){const pick=(a,list,cur)=>list.map(([v,l])=>btn(a,(cur===v?'✓ ':'')+l,v)).join(' ');
