@@ -4,10 +4,14 @@
   <meta charset="utf-8">
   <title>Duitku</title>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Catat keuangan pribadi: transaksi, anggaran, tagihan, dan target tabungan.">
   <meta name="theme-color" content="#0f1c3a">
+  <meta name="color-scheme" content="light dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="style.css">
@@ -18,9 +22,9 @@
 <body>
   <nav id="nav" aria-label="Menu utama"></nav>
   <main id="main"></main>
-  <button id="fab" aria-label="Catat transaksi">＋<br>Catat</button>
+  <button id="fab" type="button" aria-label="Catat transaksi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Catat</button>
   <dialog id="dlg"></dialog>
-  <div id="toast" role="status"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
 </body>
 </html>
