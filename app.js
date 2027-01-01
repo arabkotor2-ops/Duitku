@@ -17,6 +17,39 @@ try{S=JSON.parse(localStorage.duitku_jpy)}catch{}S=S||seed();
 if(!S.fav)S.fav=[];if(S.note==null)S.note='';
 let timer,code='',status='Belum aktif',busy=false,again=false,online=navigator.onLine;try{code=localStorage.duitku_code||''}catch{}
 const K=['tx','budget','bill','goal','fav'];
+/* PIN lock (tersimpan lokal di HP ini saja) */
+let pin='',pinBg='navy',pinMsg='Duitku',pinPhoto='',unlocked=false,pinBuf='';
+try{pin=localStorage.duitku_pin||'';pinBg=localStorage.duitku_pinbg||'navy';pinMsg=localStorage.duitku_pinmsg||'Duitku';pinPhoto=localStorage.duitku_pinphoto||''}catch{}
+if(!pin)unlocked=true;
+const PIN_BGS={
+  navy:'linear-gradient(160deg,#0f1c3a,#1e3a5f 55%,#2a5a4a)',
+  purple:'linear-gradient(160deg,#2e1065,#6b21a8 50%,#9d174d)',
+  dark:'linear-gradient(160deg,#0a0a0a,#1f1f1f 50%,#333)',
+  rose:'linear-gradient(160deg,#4c0519,#9f1239 50%,#be123c)',
+  ocean:'linear-gradient(160deg,#042f2e,#0f766e 50%,#155e75)',
+  gold:'linear-gradient(160deg,#1c1917,#78350f 45%,#a16207)'
+};
+function savePin(){try{localStorage.duitku_pin=pin;localStorage.duitku_pinbg=pinBg;localStorage.duitku_pinmsg=pinMsg;if(pinPhoto)localStorage.duitku_pinphoto=pinPhoto;else localStorage.removeItem('duitku_pinphoto')}catch(e){toast('Gagal simpan (foto terlalu besar?)')}}
+function lockBgStyle(){return pinPhoto?`center/cover no-repeat url("${pinPhoto}")`:(PIN_BGS[pinBg]||PIN_BGS.navy)}
+function compressPhoto(file){return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const max=900;let w=img.width,h=img.height;if(w>max||h>max){const r=Math.min(max/w,max/h);w=Math.round(w*r);h=Math.round(h*r)}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',0.72))};img.onerror=()=>{URL.revokeObjectURL(url);reject()};img.src=url})}
+function showLock(){
+  if(unlocked||!pin)return;
+  let ov=document.getElementById('lock');
+  if(!ov){ov=document.createElement('div');ov.id='lock';document.body.appendChild(ov)}
+  ov.style.background=lockBgStyle();
+  ov.innerHTML=`<div class="lockscrim"></div><div class="lockbox"><p class="lockmsg">${esc(pinMsg)}</p><div class="lockdots">${[0,1,2,3].map(i=>`<i class="${pinBuf.length>i?'on':''}"></i>`).join('')}</div><div class="lockpad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(n=>n===''?'<span></span>':`<button type="button" data-pin="${n}">${n}</button>`).join('')}</div><small class="lockhint">Masukkan PIN 4 digit</small></div>`;
+  ov.className='show';
+  ov.onclick=e=>{
+    const b=e.target.closest('[data-pin]');if(!b)return;
+    const v=b.dataset.pin;
+    if(v==='⌫'){pinBuf=pinBuf.slice(0,-1)}
+    else if(pinBuf.length<4){pinBuf+=v}
+    if(pinBuf.length===4){
+      if(pinBuf===pin){unlocked=true;pinBuf='';ov.className='';ov.innerHTML='';toast('Selamat datang ✨');render()}
+      else{pinBuf='';ov.classList.add('shake');setTimeout(()=>ov.classList.remove('shake'),400);toast('PIN salah')}
+    }else showLock();
+  };
+}
 
 /* ===== Firebase Config ===== */
 const firebaseConfig = {
@@ -186,7 +219,21 @@ ${lastTx?`<div class="row" style="margin-top:10px">${btn('repeatlast','↺ Ulang
 Transaksi:()=>`<div class="row"><input id="q" placeholder="Cari catatan, kategori, akun" aria-label="Cari" value="${esc(q)}"><select id="ft" aria-label="Tipe">${['','masuk','keluar','transfer'].map(x=>`<option value="${x}" ${x===ftype?'selected':''}>${x||'semua tipe'}</option>`).join('')}</select><input id="fm" type="month" aria-label="Bulan" value="${fm}">${btn('csv','Ekspor CSV')}</div><small>Geser kanan untuk ubah.</small><section class="card" id="list">${txRows(found())}</section>`,
 Anggaran:budgetPage,Tagihan:billPage,Target:goalPage,
 Laporan:()=>`<div class="grid">${card('Insight',insight())}${card('Rasio tabungan',gauge())}${card('Masuk vs keluar',bars())}${card('Ke mana uangmu pergi',donut())}${card('Juara pengeluaran',top3())}${card('Kalender masuk & keluar',heat())}${card('Kategori, 3 bulan terakhir',CATS.filter(c=>sum('keluar',mon(),c)+sum('keluar',mon(1),c)).map(c=>`<div class="row"><span>${c}</span><small>${[2,1,0].map(i=>rp(sum('keluar',mon(i),c))).join(' → ')}</small></div>`).join(''))}${card('Sumber pemasukan bulan ini',INC.filter(c=>sum('masuk',mon(),c)).map(c=>`<div class="row"><span>${c}</span><b class="in">${rp(sum('masuk',mon(),c))}</b></div>`).join(''))}</div>`,
-Setelan(){const pick=(a,list,cur)=>list.map(([v,l])=>btn(a,(cur===v?'✓ ':'')+l,v)).join(' ');return card('Tema',pick('theme',[['terang','Terang'],['gelap','Gelap'],['sistem','Ikuti HP']],S.theme))+card('Ukuran tampilan',pick('size',[['0.9','Kecil'],['1','Normal'],['1.15','Besar'],['1.3','Ekstra']],S.size||'1'))+card('Kerapatan',pick('compact',[['','Lega'],['1','Ringkas']],S.compact||''))+card('Privasi',btn('hide',S.hide?'Tampilkan saldo':'Sembunyikan saldo'))
+Setelan(){const pick=(a,list,cur)=>list.map(([v,l])=>btn(a,(cur===v?'✓ ':'')+l,v)).join(' ');
+const bgPick=Object.keys(PIN_BGS).map(k=>`<button type="button" data-a="pinbg" data-id="${k}" class="bgswatch ${pinBg===k?'on':''}" style="background:${PIN_BGS[k]}" aria-label="${k}"></button>`).join('');
+return card('Tema',pick('theme',[['terang','Terang'],['gelap','Gelap'],['sistem','Ikuti HP']],S.theme))+card('Ukuran tampilan',pick('size',[['0.9','Kecil'],['1','Normal'],['1.15','Besar'],['1.3','Ekstra']],S.size||'1'))+card('Kerapatan',pick('compact',[['','Lega'],['1','Ringkas']],S.compact||''))+card('Privasi',btn('hide',S.hide?'Tampilkan saldo':'Sembunyikan saldo'))
++card('PIN & Kunci layar',`<p><small>${pin?'PIN aktif (4 digit)':'PIN belum diatur'}</small></p>
+<label class="row">Kata-kata di layar kunci<input id="pinmsg" value="${esc(pinMsg)}" placeholder="Contoh: Untuk kita berdua"></label>
+<div class="row" style="margin-top:8px">${btn('savepinmsg','Simpan kata-kata')}</div>
+<p style="margin-top:12px"><small>Warna background PIN</small></p>
+<div class="bgrow">${bgPick}</div>
+<p style="margin-top:12px"><small>Atau pilih foto dari galeri</small></p>
+<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+  <label class="filebtn">${pinPhoto?'Ganti foto':'Pilih foto'}<input type="file" id="pinphoto" accept="image/*" hidden></label>
+  ${pinPhoto?btn('clearphoto','Hapus foto'):''}
+</div>
+${pinPhoto?`<div class="photoprev" style="background-image:url('${pinPhoto}')"></div>`:''}
+<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">${pin?btn('changepin','Ganti PIN')+btn('removepin','Hapus PIN'):btn('setpin','Atur PIN')}</div>`)
 +card('Sinkron 2 HP',`<p><small id="st">${esc(status)}</small></p>${code?`<p><small>Kode kamu (rahasiakan):</small></p><div class="codecopy"><input id="synccode" readonly value="${esc(code)}" onclick="this.select()"><button type="button" data-a="copycode">Salin</button></div><div class="row" style="margin-top:10px">${btn('syncnow','Sinkron sekarang')} ${btn('unlink','Putuskan')}</div>`:`${btn('newcode','Buat kode di HP pertama')}<p><small>Di HP kedua, tempel kodenya. Data di HP kedua akan diganti.</small></p><input id="code" aria-label="Kode sinkron" placeholder="Tempel kode di sini"><div class="row" style="margin-top:8px">${btn('join','Gabung')}</div>`}`)
 +card('Data',btn('backup','Unduh cadangan')+`<label class="row">Pulihkan dari file<input type="file" id="restore" accept=".json,application/json"></label>`+btn('wipe','Kosongkan semua data'))}};
 function render(){theme();$('#nav').innerHTML=['Ringkasan','Laporan','Anggaran','Tagihan','Target','Transaksi'].map(k=>`<button data-a="go" data-id="${k}" class="${['Tagihan','Target'].includes(k)?'extra':k==='Anggaran'?'gap':''}" ${k===page?'aria-current="page"':''}>${k}</button>`).join('');$('#main').innerHTML=`<header><h1>${page==='Ringkasan'?'Halo, ini Duitku-mu':page}</h1><button data-a="go" data-id="Setelan" aria-label="Setelan" ${page==='Setelan'?'aria-current="page"':''}>⚙️</button></header>`+V[page]()}
@@ -268,6 +315,27 @@ if(a==='go')page=id;if(a==='size')S.size=id;if(a==='compact')S.compact=id;
 if(a==='newcode'){setCode([...crypto.getRandomValues(new Uint8Array(12))].map(n=>n.toString(16).padStart(2,'0')).join(''));status='Menyinkronkan…'}
 if(a==='unlink'){setCode('');status='Belum aktif'}if(a==='syncnow')return sync();
 if(a==='copycode'){const el=$('#synccode');if(!el||!el.value)return toast('Tidak ada kode');const t=el.value;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast('Kode disalin ✓')).catch(()=>{el.select();document.execCommand('copy');toast('Kode disalin ✓')})}else{el.select();document.execCommand('copy');toast('Kode disalin ✓')}return}
+if(a==='pinbg'){pinBg=id;pinPhoto='';savePin();toast('Background PIN diubah');render();return}
+if(a==='savepinmsg'){const v=($('#pinmsg')||{}).value||'Duitku';pinMsg=v.trim()||'Duitku';savePin();toast('Kata-kata disimpan');render();return}
+if(a==='clearphoto'){pinPhoto='';savePin();toast('Foto dihapus');render();return}
+if(a==='setpin'||a==='changepin'){
+  const d=$('#dlg');
+  d.innerHTML=`<h2>${a==='setpin'?'Atur PIN':'Ganti PIN'}</h2>
+  <label>PIN baru (4 digit)<input id="np1" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="····"></label>
+  <label>Ulangi PIN<input id="np2" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="····"></label>
+  <div class="act"><button type="button" data-a="close">Batal</button><button type="button" class="p" data-a="savepin">Simpan</button></div>`;
+  return d.showModal();
+}
+if(a==='savepin'){
+  const p1=($('#np1')||{}).value||'',p2=($('#np2')||{}).value||'';
+  if(!/^\d{4}$/.test(p1))return toast('PIN harus 4 angka');
+  if(p1!==p2)return toast('PIN tidak sama');
+  pin=p1;savePin();$('#dlg').close();toast('PIN disimpan');render();return;
+}
+if(a==='removepin'){
+  if(!sure(b))return;
+  pin='';pinBuf='';unlocked=true;savePin();toast('PIN dihapus');render();return;
+}
 if(a==='join'){const c=$('#code').value.trim();if(c.length<20)return toast('Kode belum lengkap');if(!sure(b))return;return api(c).then(d=>{if(!d)return toast('Kode tidak ditemukan. Tunggu 1 menit lalu coba lagi');Object.assign(S,d);setCode(c);save();render();toast('HP ini sudah terhubung')}).catch(e=>toast(e.message))}
 if(a==='wipe'){if(!sure(b))return;S.gone=S.gone||{};K.forEach(k=>{S[k].forEach(x=>S.gone[x.id]=Date.now());S[k]=[]});S.open={Dompet:0,Bank:0,'E-wallet':0};S.openU=Date.now();toast('Data dikosongkan')}if(a==='hide')S.hide=!S.hide;if(a==='theme')S.theme=id;
 if(a==='del'){if(!sure(b))return;if($('#dlg').open)$('#dlg').close();(S.gone=S.gone||{})[id]=Date.now();S[k]=S[k].filter(x=>x.id!==id)}
@@ -292,6 +360,21 @@ save();render()};
 window.addEventListener('online',()=>{online=true;if(page==='Ringkasan')render();sync()});
 window.addEventListener('offline',()=>{online=false;if(page==='Ringkasan')render()});
 document.oninput=e=>{const{id,value}=e.target;if(id==='q')q=value;else if(id==='ft')ftype=value;else if(id==='fm')fm=value;else return;$('#list').innerHTML=txRows(found())||'<small>Tidak ada yang cocok.</small>'};
-document.onchange=e=>{if(e.target.id==='restore'){e.target.files[0]?.text().then(restore);return}const a=e.target.dataset.open;if(a){S.open={...S.open,[a]:+e.target.value||0};S.openU=Date.now();save();toast('Saldo awal disimpan')}};
+document.onchange=e=>{
+  if(e.target.id==='restore'){e.target.files[0]?.text().then(restore);return}
+  if(e.target.id==='pinphoto'){
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    if(!f.type.startsWith('image/'))return toast('Pilih file gambar');
+    compressPhoto(f).then(data=>{pinPhoto=data;savePin();toast('Foto background disimpan');render()}).catch(()=>toast('Gagal memuat foto'));
+    return;
+  }
+  const a=e.target.dataset.open;if(a){S.open={...S.open,[a]:+e.target.value||0};S.openU=Date.now();save();toast('Saldo awal disimpan')}
+};
 setInterval(()=>{if(!document.hidden)sync()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
-render();sync();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+if(pin&&!unlocked){showLock()}else{render()}
+sync();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+/* kunci lagi saat tab lama tidak aktif (opsional, 5 menit) */
+let lockTimer;document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){clearTimeout(lockTimer);lockTimer=setTimeout(()=>{if(pin){unlocked=false;pinBuf='';showLock()}},5*60*1000)}
+  else{clearTimeout(lockTimer);if(!document.hidden)sync()}
+});

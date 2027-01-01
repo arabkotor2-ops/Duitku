@@ -306,3 +306,28 @@ button.p {
 :root[data-t=dark] .heat2 button.heatcell em.m{color:#5eead4}
 :root[data-t=dark] .heat2 button.heatcell em.k{color:#fb7185}
 .heat2 button.hasbill{box-shadow:inset 0 0 0 1.5px #f59e0b}
+
+/* Layar PIN */
+#lock{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:24px;color:#fff}
+#lock.show{display:flex}
+#lock.shake .lockbox{animation:lockshake .4s ease}
+@keyframes lockshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.lockbox{width:min(320px,100%);text-align:center}
+.lockmsg{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;margin:0 0 28px;text-shadow:0 2px 12px #0006}
+.lockdots{display:flex;justify-content:center;gap:14px;margin-bottom:28px}
+.lockdots i{width:14px;height:14px;border-radius:50%;border:2px solid #fff9;background:transparent;transition:.15s}
+.lockdots i.on{background:#fff;border-color:#fff;transform:scale(1.15)}
+.lockpad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:260px;margin:0 auto}
+.lockpad button{height:64px;border-radius:50%;border:0;background:#ffffff22;color:#fff;font-size:1.5rem;font-weight:700;backdrop-filter:blur(8px)}
+.lockpad button:active{background:#ffffff44;transform:scale(.94)}
+.lockpad span{height:64px}
+.lockhint{display:block;margin-top:20px;opacity:.7;font-size:13px}
+.bgrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.bgswatch{width:44px;height:44px;border-radius:12px;border:2px solid transparent;padding:0;min-height:0}
+.bgswatch.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+
+/* Foto background PIN */
+.filebtn{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;min-height:44px}
+.photoprev{margin-top:10px;height:120px;border-radius:16px;background-size:cover;background-position:center;border:1px solid var(--line)}
+#lock .lockscrim{position:absolute;inset:0;background:linear-gradient(180deg,#0008 0%,#0005 40%,#000a 100%);pointer-events:none}
+#lock .lockbox{position:relative;z-index:1}
