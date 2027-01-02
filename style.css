@@ -601,3 +601,362 @@ em.ms.ok{background:color-mix(in srgb,var(--sage) 18%,transparent);color:var(--s
 .proj strong{font-size:1.6rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 #toast.undo-on{pointer-events:auto;white-space:normal;overflow:visible;display:flex;align-items:center;gap:12px;border-radius:18px}
 #toast .undo{background:none;border:0;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:0}
+
+/* ==========================================================
+   Tema 2027 · lapisan visual (menimpa token & gaya di atas)
+   Ciri: warna oklch-like yang lebih hidup, kaca (glass) berlapis,
+   latar aurora + tekstur halus, angka tampil tebal (display font),
+   hero dengan cahaya berputar, transisi antartab (View Transitions).
+   ========================================================== */
+@property --spin{syntax:'<angle>';inherits:false;initial-value:0deg}
+
+:root{
+  --bg:#eef1fa;
+  --card:#ffffff;
+  --ink:#0d1530;
+  --mute:#5a6480;
+  --line:#e0e5f2;
+  --sage:#0d8a5e;
+  --coral:#d5442b;
+  --warn:#b7791f;
+  --accent:#5a4bf0;
+  --accent-soft:rgba(90,75,240,.12);
+  --hero:linear-gradient(135deg,#1a1063 0%,#3a2ad6 48%,#0f8a7a 100%);
+  --shadow:0 1px 0 rgba(255,255,255,.7) inset,0 18px 40px -24px rgba(13,21,48,.35);
+  --glass:color-mix(in srgb,var(--card) 80%,transparent);
+  --radius:26px;
+  --display:"Bricolage Grotesque","Plus Jakarta Sans",system-ui,sans-serif;
+}
+:root[data-t=dark]{
+  --bg:#060b1c;
+  --card:#10192f;
+  --ink:#f1f4ff;
+  --mute:#9aa5c6;
+  --line:#1e2945;
+  --sage:#5ef0b0;
+  --coral:#ff8f78;
+  --warn:#ffd166;
+  --accent:#a9a2ff;
+  --accent-soft:rgba(169,162,255,.15);
+  --hero:linear-gradient(135deg,#221a6b 0%,#4a31d6 50%,#0d7a6c 100%);
+  --shadow:0 1px 0 rgba(255,255,255,.05) inset,0 22px 44px -22px rgba(0,0,0,.7);
+}
+
+/* Latar aurora + tekstur halus */
+body{
+  background:
+    radial-gradient(60rem 36rem at -10% -12%,color-mix(in srgb,var(--accent) 20%,transparent),transparent 60%),
+    radial-gradient(48rem 30rem at 110% -8%,color-mix(in srgb,var(--sage) 16%,transparent),transparent 62%),
+    radial-gradient(40rem 32rem at 50% 120%,color-mix(in srgb,#ec4899 10%,transparent),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  letter-spacing:-.005em;
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.04;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Tipografi: angka dan judul memakai display font yang tebal */
+h1,.bal,.amt,.banner b,.tile strong,.goal strong,.ticket strong,.wrap strong,.daily strong,.proj strong,.ring span,.orb span,.hring span{font-family:var(--display)}
+h1,.bal,.amt,.banner b,.tile strong,.goal strong,.ticket strong,.wrap strong,.daily strong,.proj strong{letter-spacing:-.045em}
+.bal,.amt,.banner b,.tile strong,.goal strong,.daily strong,.wrap strong,.proj strong{font-weight:800}
+.tile h2,.goal h2,.ticket h2{font-family:var(--display);letter-spacing:-.02em}
+
+/* Kartu kaca */
+.card,.tile,.goal,.ticket,.dense{
+  background-color:var(--glass);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
+  border-color:color-mix(in srgb,var(--line) 85%,transparent);
+}
+.card.wide,.health{grid-column:1/-1}
+.tile,.goal{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
+@media (hover:hover){.tile:hover,.goal:hover{transform:translateY(-2px)}}
+
+/* Hero saldo: cahaya berputar di belakang konten */
+.hero{isolation:isolate;border-radius:30px;box-shadow:0 30px 60px -28px rgba(26,16,99,.85)}
+.hero::before{
+  content:"";position:absolute;inset:-50%;z-index:-1;pointer-events:none;
+  background:conic-gradient(from var(--spin),transparent 0 18%,rgba(255,255,255,.17) 26%,transparent 36% 68%,rgba(94,240,176,.2) 78%,transparent 90%);
+  animation:spin 24s linear infinite;
+}
+@keyframes spin{to{--spin:360deg}}
+.hero .bal{font-size:clamp(2.3rem,9vw,3.3rem)}
+
+/* Tombol utama & FAB bergradasi */
+button.p{background:linear-gradient(135deg,var(--ink),color-mix(in srgb,var(--ink) 80%,var(--accent)));box-shadow:0 10px 20px -12px color-mix(in srgb,var(--accent) 70%,transparent)}
+#fab{background:linear-gradient(135deg,var(--accent),#e11d74);border-radius:20px;box-shadow:0 16px 34px -12px color-mix(in srgb,var(--accent) 80%,transparent)}
+.qgrid button{background-color:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+
+/* Navigasi mengambang kaca (HP) */
+@media (max-width:899px){
+  nav{
+    border-radius:28px;
+    background:color-mix(in srgb,var(--card) 62%,transparent);
+    -webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);
+    border-color:color-mix(in srgb,var(--line) 70%,transparent);
+    box-shadow:0 24px 50px -22px rgba(13,21,48,.5);
+  }
+  nav>button[aria-current]{color:var(--accent);background:var(--accent-soft)}
+}
+
+/* Skor kesehatan */
+.health{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(140deg,color-mix(in srgb,var(--accent) 13%,var(--card)),color-mix(in srgb,var(--sage) 9%,var(--card)) 70%)}
+.hring{flex:none;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--line) 0)}
+.hring span{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:var(--card);font-size:2rem;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.hparts{display:grid;gap:12px;flex:1 1 240px;min-width:0}
+.hparts h2{margin:2px 0 0;font-size:1.25rem;font-family:var(--display);letter-spacing:-.03em}
+.hpart{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 42px;gap:10px;align-items:center;font-size:13.5px}
+.hpart>span{min-width:0;font-weight:700}
+.hpart .bar{margin:0}
+.hpart>small{text-align:right;font-variant-numeric:tabular-nums}
+.hp-tip{display:block;font-weight:500;font-size:12px;color:var(--mute);margin-top:1px}
+
+/* Tanya Duitku */
+.askout{margin-top:4px;padding:14px 16px;border-radius:18px;background:var(--accent-soft);font-size:15px;line-height:1.5;font-weight:600}
+
+/* Tombol suara */
+.qrow .voicebtn{flex:none;width:46px;min-width:46px;padding:0;border-radius:14px;color:var(--accent);background:var(--accent-soft);border-color:transparent}
+.voicebtn .ic{width:21px;height:21px}
+.voicebtn.rec{background:var(--coral);color:#fff;animation:recpulse 1.2s ease-in-out infinite}
+@keyframes recpulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--coral) 55%,transparent)}50%{box-shadow:0 0 0 10px transparent}}
+
+/* Transisi antartab */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+
+@media (prefers-reduced-motion:reduce){
+  .hero::before,.voicebtn.rec{animation:none!important}
+}
+
+/* ==========================================================
+   Form catat transaksi: muat di layar HP tanpa memotong keypad
+   ========================================================== */
+#dlg .dhead{padding-top:12px;padding-bottom:4px}
+#dlg .dbody{padding-top:0;padding-bottom:6px}
+#dlg .amt{margin:0 0 6px;font-size:clamp(2rem,9vw,2.6rem)}
+#dlg .sseg{margin-bottom:8px}
+#dlg .cats{gap:6px;margin-bottom:8px}
+#dlg .cats button{padding:6px 2px;font-size:11px}
+#dlg .cats button span{font-size:20px}
+#dlg .chips{margin-bottom:6px;gap:6px}
+#dlg .chips>small{width:auto;margin-right:2px}
+#dlg .chips button{min-height:34px;padding:5px 12px}
+#dlg #fn.note{margin:0 0 8px;min-height:44px}
+#dlg .quickamt{margin-bottom:6px}
+#dlg .quickamt button{min-height:32px}
+#dlg .pad{gap:6px;margin:0}
+#dlg .pad button{min-height:46px;font-size:1.15rem}
+#dlg .act{padding-top:8px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+#dlg .act>*{min-height:44px}
+
+/* Form catat transaksi: versi lebih rapat */
+#dlg .cats button{flex-direction:row;gap:4px;padding:7px 4px;font-size:12px;min-height:38px}
+#dlg .cats button span{font-size:17px}
+#dlg .pad button{min-height:42px;font-size:1.1rem}
+#dlg .pad{gap:5px}
+#dlg .dhead{padding-top:10px;padding-bottom:2px}
+#dlg .sseg{margin-bottom:6px}
+#dlg .chips{margin-bottom:4px}
+#dlg .chips button{min-height:32px}
+#dlg .amt{font-size:clamp(1.8rem,8vw,2.3rem)}
+@media (max-height:780px){
+  #dlg .quickamt{display:none}
+  #dlg .dbody{padding-bottom:4px}
+}
+
+/* ==========================================================
+   Palet profesional: navy, biru, dan teal dengan gradasi halus
+   (menimpa palet ungu-pink pada lapisan 2027 di atas)
+   ========================================================== */
+:root{
+  --bg:#f2f5f9;
+  --card:#ffffff;
+  --ink:#0b1b2b;
+  --mute:#5b6778;
+  --line:#e1e7ef;
+  --sage:#0f8f6a;
+  --coral:#c8452f;
+  --warn:#b7791f;
+  --accent:#0f6fae;
+  --accent-soft:rgba(15,111,174,.10);
+  --hero:linear-gradient(135deg,#0b1b2b 0%,#123a5c 52%,#0f6f6a 100%);
+  --shadow:0 1px 0 rgba(255,255,255,.75) inset,0 16px 36px -24px rgba(11,27,43,.30);
+}
+:root[data-t=dark]{
+  --bg:#07101b;
+  --card:#0f1b2a;
+  --ink:#e9f1f8;
+  --mute:#93a4b8;
+  --line:#1d2c3e;
+  --sage:#4fd1a0;
+  --coral:#ff8a75;
+  --warn:#f5c85c;
+  --accent:#6ab7ff;
+  --accent-soft:rgba(106,183,255,.14);
+  --hero:linear-gradient(135deg,#0c1d33 0%,#17456e 52%,#11605a 100%);
+  --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 20px 40px -24px rgba(0,0,0,.65);
+}
+body{
+  background:
+    radial-gradient(60rem 36rem at -10% -14%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 60%),
+    radial-gradient(48rem 30rem at 110% -10%,color-mix(in srgb,var(--sage) 10%,transparent),transparent 62%),
+    var(--bg);
+  background-attachment:fixed;
+}
+.hero{box-shadow:0 26px 50px -30px rgba(11,27,43,.75)}
+.hero::before{background:conic-gradient(from var(--spin),transparent 0 18%,rgba(255,255,255,.12) 26%,transparent 36% 68%,rgba(79,209,160,.16) 78%,transparent 90%)}
+button.p{background:linear-gradient(135deg,#0b1b2b,#17456e);box-shadow:0 10px 18px -12px rgba(11,27,43,.6)}
+#fab{background:linear-gradient(135deg,#0f6fae 0%,#0f8f6a 100%);box-shadow:0 14px 30px -14px rgba(15,111,174,.75)}
+.banner.v{background:linear-gradient(135deg,#0b2545,#13315c 55%,#1d6f8f)}
+.banner.p{background:linear-gradient(135deg,#3b1d24,#7a2e33 55%,#a4502f)}
+.banner.t{background:linear-gradient(135deg,#0b3b36,#0f6f6a 55%,#1b5e8f)}
+.bar i.rank,.goal .bar i{background:linear-gradient(90deg,var(--accent),var(--sage))}
+.goal.g0{background:linear-gradient(155deg,color-mix(in srgb,var(--accent) 9%,var(--card)),var(--card) 70%)}
+.goal.g2{background:linear-gradient(155deg,color-mix(in srgb,var(--sage) 10%,var(--card)),var(--card) 70%)}
+.health{background:linear-gradient(140deg,color-mix(in srgb,var(--accent) 9%,var(--card)),color-mix(in srgb,var(--sage) 7%,var(--card)) 70%)}
+.hring{background:conic-gradient(var(--sage) calc(var(--p)*1%),var(--line) 0)}
+.qgrid button:nth-child(4n+2) .qi{background:color-mix(in srgb,var(--coral) 11%,transparent);color:var(--coral)}
+.voicebtn.rec{background:var(--coral)}
+:root[data-t=dark] button.p{background:linear-gradient(135deg,#e9f1f8,#a9cdee);color:#07101b;box-shadow:0 10px 18px -12px rgba(106,183,255,.55)}
+:root[data-t=dark] .filters button.on{background:var(--ink);color:var(--bg)}
+
+/* ==========================================================
+   Header & pencarian: tombol cari dan pengaturan dikelompokkan di kanan
+   ========================================================== */
+header{align-items:center}
+.hact{display:flex;align-items:center;gap:8px;flex:none}
+.hact>button.icon{width:44px;height:44px;border-radius:14px;background:var(--card);box-shadow:var(--shadow);border-color:var(--line)}
+.hact>button.icon:hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.hact>button[aria-current]{outline:2px solid var(--accent);outline-offset:2px}
+.hact>button.icon:active{transform:scale(.9)}
+.hact>button.icon svg{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.hact>button.icon:hover svg{transform:rotate(-12deg) scale(1.08)}
+
+/* ==========================================================
+   Gestur & animasi
+   ========================================================== */
+/* Sorotan kartu mengikuti kursor */
+.card,.tile,.goal{position:relative;isolation:isolate}
+.card::before,.tile::before,.goal::before{
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--accent) 13%,transparent),transparent 70%);
+}
+@media (hover:hover){.card:hover::before,.tile:hover::before,.goal:hover::before{opacity:1}}
+
+/* Baris transaksi muncul bergantian */
+.txrow{animation:rise .42s cubic-bezier(.2,.7,.2,1) both}
+.txrow:nth-child(2){animation-delay:.03s}
+.txrow:nth-child(3){animation-delay:.06s}
+.txrow:nth-child(4){animation-delay:.09s}
+.txrow:nth-child(5){animation-delay:.12s}
+.txrow:nth-child(n+6){animation-delay:.15s}
+.txrow:active{transform:scale(.985)}
+.qgrid button:active .qi{transform:scale(.88)}
+.qgrid .qi{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.qgrid button:hover .qi{transform:translateY(-2px)}
+.card{transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s}
+
+/* Konfeti saat target tercapai */
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;animation:fall 2.4s cubic-bezier(.2,.6,.3,1) forwards}
+.confetti i:nth-child(3n){width:6px;height:6px;border-radius:50%}
+@keyframes fall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),108vh) rotate(var(--r));opacity:0}}
+
+/* Indikator tarik untuk sinkron */
+#ptr{position:fixed;top:12px;left:50%;z-index:30;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--accent);box-shadow:var(--shadow);opacity:0;transform:translate(-50%,-44px);pointer-events:none;transition:transform .25s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+#ptr .ic{width:18px;height:18px}
+#ptr.spin .ic{animation:spinic .8s linear infinite}
+@keyframes spinic{to{transform:rotate(360deg)}}
+
+@media (prefers-reduced-motion:reduce){
+  .txrow,.confetti i,#ptr.spin .ic{animation:none!important}
+  .hact>button.icon svg,.qgrid .qi{transition:none!important}
+}
+
+/* ==========================================================
+   Anggaran, Tagihan, Target: tabel & status lebih profesional
+   ========================================================== */
+/* Label tombol aksi disembunyikan secara visual di desktop (tetap terbaca pembaca layar) */
+.bl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:899px){.bl{position:static;width:auto;height:auto;overflow:visible;clip:auto}}
+@media (min-width:900px){
+  .drow.bud .dact,.drow.bil .dact{gap:6px;flex-wrap:nowrap}
+  .drow .dact button{width:36px;min-width:36px;min-height:36px;height:36px;padding:0;border-radius:12px}
+  .drow .dact button .ic{width:17px;height:17px}
+  .drow .dact button.p{width:auto;padding:0 14px;gap:6px;min-width:0}
+  .drow .dact button.p .ic{width:16px;height:16px}
+  .drow.bil .dact{grid-template-columns:none}
+}
+.drow.bud,.drow.bil{transition:background .15s}
+@media (min-width:900px){.dense .drow:not(.head):hover{background:color-mix(in srgb,var(--accent) 4%,transparent)}}
+.dense .drow.head{background:color-mix(in srgb,var(--bg) 60%,transparent)}
+
+/* Status: pil lembut, bukan blok warna solid */
+em.o{background:color-mix(in srgb,var(--coral) 15%,transparent);color:var(--coral)}
+em.w{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+em{font-weight:700;letter-spacing:.01em}
+.dense em{padding:4px 10px}
+
+/* Daftar di ringkasan: garis pemisah halus */
+.card .row+.row{border-top:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
+.card .row>b{font-variant-numeric:tabular-nums}
+
+/* Banner halaman: lebih ringkas dan tegas */
+.banner{border-radius:24px;box-shadow:0 20px 40px -26px rgba(11,27,43,.55)}
+.banner b{font-size:2.1rem}
+
+/* Bar progres lebih tebal dan halus */
+.bar{height:9px}
+.drow .dbarc .bar{height:9px}
+@media (min-width:900px){.drow.bud{grid-template-columns:minmax(0,2fr) 110px 110px 110px minmax(0,1.8fr) 120px}}
+
+/* ==========================================================
+   Progres target: cincin SVG di Ringkasan & bar bergaris di halaman Target
+   ========================================================== */
+.row>.ring,.row>.gring{flex:none!important;min-width:0}
+.gring{position:relative;width:56px;height:56px;display:grid;place-items:center;flex:none}
+.gring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.gring circle{fill:none;stroke-width:4.2;stroke-linecap:round}
+.gring .gt{stroke:var(--line)}
+.gring .gf{stroke:var(--accent);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 50%,transparent));transition:stroke-dasharray .9s cubic-bezier(.2,.7,.2,1)}
+.gring b{position:relative;font-family:var(--display);font-size:12px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+.goal .bar{height:12px;border-radius:99px;background-color:var(--line);
+  background-image:linear-gradient(90deg,transparent 24.6%,var(--card) 24.6% 25.4%,transparent 25.4% 49.6%,var(--card) 49.6% 50.4%,transparent 50.4% 74.6%,var(--card) 74.6% 75.4%,transparent 75.4%)}
+.goal .bar i{position:relative;overflow:hidden;background:linear-gradient(90deg,var(--accent),var(--sage));box-shadow:0 0 16px -3px color-mix(in srgb,var(--sage) 70%,transparent)}
+.goal .bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);transform:translateX(-100%);animation:shine 2.8s ease-in-out infinite}
+@keyframes shine{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
+.goal .miles{margin-top:6px}
+.goal .miles span{font-variant-numeric:tabular-nums}
+
+/* ==========================================================
+   Animasi tambahan (hanya saat pindah halaman, agar tidak berulang tiap sinkron)
+   ========================================================== */
+/* Kartu di grid masuk bergantian */
+.page.enter .grid>*{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.page.enter .grid>*:nth-child(2){animation-delay:.05s}
+.page.enter .grid>*:nth-child(3){animation-delay:.1s}
+.page.enter .grid>*:nth-child(4){animation-delay:.15s}
+.page.enter .grid>*:nth-child(5){animation-delay:.2s}
+.page.enter .grid>*:nth-child(6){animation-delay:.25s}
+.page.enter .grid>*:nth-child(7){animation-delay:.3s}
+.page.enter .grid>*:nth-child(n+8){animation-delay:.35s}
+
+/* Donat tergambar perlahan */
+.page.enter .donut circle{animation:dnw 1.1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes dnw{from{stroke-dasharray:0 100}}
+
+/* Tombol + bernapas */
+#fab{animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{box-shadow:0 14px 30px -14px rgba(15,111,174,.75)}50%{box-shadow:0 16px 44px -6px rgba(15,143,106,.7)}}
+
+/* Notifikasi memantul */
+#toast{transition:opacity .3s,transform .55s cubic-bezier(.34,1.56,.64,1)}
+
+/* Cahaya latar yang bergerak pelan */
+body::before{
+  content:"";position:fixed;z-index:-2;width:44vmax;height:44vmax;left:-12vmax;top:-14vmax;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 15%,transparent),transparent 65%);
+  filter:blur(12px);animation:drift 28s ease-in-out infinite alternate;
+}
+@keyframes drift{to{transform:translate(70vw,38vh) scale(1.2)}}
