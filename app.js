@@ -401,10 +401,26 @@ function shareWrap(){const c=document.createElement('canvas');c.width=1080;c.hei
 slides.forEach(([l,v],i)=>{x.font='400 40px sans-serif';x.fillText(l,80,300+i*250);x.font='800 80px sans-serif';x.fillText(v,80,400+i*250,920)});
 c.toBlob(b=>{const f=new File([b],'rekap-duitku.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else download(f.name,b,f.type)})}
 
+
+function showFullStruk(src){
+  if(!src)return;
+  let ov=document.getElementById('strukzoom');
+  if(!ov){
+    ov=document.createElement('div');
+    ov.id='strukzoom';
+    ov.className='strukzoom';
+    ov.innerHTML='<button type="button" class="sz-close" aria-label="Tutup">✕</button><img alt="Foto resi utuh">';
+    ov.onclick=()=>ov.classList.remove('open');
+    document.body.appendChild(ov);
+  }
+  ov.querySelector('img').src=src;
+  ov.classList.add('open');
+}
+
 /* Foto struk: hanya tersimpan di HP ini */
 const idb=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open('duitku_struk',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=rej;o.onsuccess=()=>{const t=o.result.transaction('s',mode),r=fn(t.objectStore('s'));t.oncomplete=()=>res(r.result);t.onerror=rej}});
 async function struk(id){let src;try{src=await idb('readonly',s=>s.get(id))}catch{return toast('Foto tidak bisa dibuka di browser ini')}
-showDlg(modal('Foto struk',src?`<img class="struk" src="${src}" alt="Struk">`:'<p class="lead">Belum ada foto. Foto hanya disimpan di HP ini.</p>',
+showDlg(modal('Foto struk',src?`<div class="struk-wrap" onclick="showFullStruk('${src}')"><img class="struk-full" src="${src}" alt="Struk"></div>`:'<p class="lead">Belum ada foto. Foto hanya disimpan di HP ini.</p>',
 `<label class="filebtn">${src?'Ganti foto':'Pilih atau ambil foto'}<input type="file" id="struk" data-tx="${id}" accept="image/*" hidden></label>${src?btn('strukdel','Hapus foto',id,'','danger'):''}`,'camera'))}
 document.addEventListener('change',e=>{if(e.target.id!=='struk')return;const id=e.target.dataset.tx,f=e.target.files[0];if(f)compressPhoto(f).then(d=>idb('readwrite',s=>s.put(d,id))).then(()=>struk(id)).catch(()=>toast('Gagal menyimpan foto'))});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='qin')extra('quickadd');if(e.key==='Enter'&&e.target.id==='ask'){e.preventDefault();ask()}});
@@ -448,6 +464,8 @@ ${tipCard()}
 ${warns.length?`<section class="card warncard"><h2>Peringatan anggaran</h2>${warns.map(w=>`<div class="row"><span>${w}</span></div>`).join('')}</section>`:''}
 <div class="grid">
   ${healthCard()}
+  ${weekCard()}
+  ${challengeCard()}
   ${recurCard()}
   ${card('Transaksi terbaru',miniRows(recent))}
   ${card('Arus kas 6 bulan',flow())}
@@ -462,7 +480,7 @@ Transaksi:()=>`<div class="txtools">
   <div class="search">${I('search')}<input id="q" type="search" placeholder="Cari catatan, kategori, akun…" aria-label="Cari" value="${esc(q)}"></div>
   <div class="filters">
     <select id="ft" aria-label="Tipe">${['','masuk','keluar','transfer'].map(x=>`<option value="${x}" ${x===ftype?'selected':''}>${x?{masuk:'Pemasukan',keluar:'Pengeluaran',transfer:'Transfer'}[x]:'Semua tipe'}</option>`).join('')}</select>
-    <input id="fm" type="month" aria-label="Bulan" value="${fm}">
+    <select id="fm" aria-label="Bulan">${['<option value="">Semua bulan</option>',...Array.from({length:12},(_,i)=>{const m=mon(i);return`<option value="${m}" ${m===fm?'selected':''}>${new Date(m+'-01T00:00').toLocaleDateString('id-ID',{month:'short',year:'numeric'})}</option>`})].join('')}</select>
     ${btn('selmode',selMode?'Selesai':'Pilih','','',selMode?'on':'ghost')}
     ${btn('csv',I('download')+'Ekspor','','','ghost')}
   </div>
@@ -563,7 +581,7 @@ ${f.type==='transfer'?`<div class="chips"><small>Ke akun</small>${ACC.map(a=>chi
 </div>
 <div class="act"><button type="button" data-a="close">Batal</button><button type="button" class="p" data-p="ok">Simpan</button></div>`};
 const key=n=>{f.amount=n==='⌫'?f.amount.slice(0,-1):(f.amount+n).replace(/^0+/,'').slice(0,10);draw()};
-const ok=()=>{if(!(+f.amount>0))return toast('Isi nominalnya dulu');if(f.type==='transfer'&&f.acc===f.to)return toast('Akun asal dan tujuan harus berbeda');const v={type:f.type,cat:f.type==='transfer'?'':f.cat,acc:f.acc,to:f.to,date:f.date||iso(),note:f.note,amount:+f.amount,u:Date.now()};const cur=S.tx.find(x=>x.id===id);if(cur)Object.assign(cur,v);else S.tx.push({id:id||uid(),...v});if(id)delete S.gone?.[id];
+const ok=()=>{if(!(+f.amount>0))return toast('Isi nominalnya dulu');if(f.type==='transfer'&&f.acc===f.to)return toast('Akun asal dan tujuan harus berbeda');const v={type:f.type,cat:f.type==='transfer'?'':f.cat,acc:f.acc,to:f.to,date:f.date||iso(),note:f.note,amount:+f.amount,u:Date.now()};const nid=id||uid(),cur=S.tx.find(x=>x.id===id);if(cur)Object.assign(cur,v);else S.tx.push({id:nid,...v});if(id)delete S.gone?.[id];
 /* simpan preferensi terakhir */
 if(!id){lastPref={acc:v.acc,cat:v.cat||lastPref.cat,type:v.type};try{localStorage.duitku_last=JSON.stringify(lastPref)}catch{}}
 save();d.close();render();toast('Tersimpan ✨')};
@@ -652,7 +670,7 @@ function voice(){
   r.lang='id-ID';r.interimResults=false;r.maxAlternatives=1;
   r.onstart=()=>b&&b.classList.add('rec');
   r.onresult=e=>{const t=e.results[0][0].transcript,qi=$('#qin');if(qi){qi.value=t;extra('quickadd')}};
-  r.onerror=()=>toast('Suara tidak terbaca, coba lagi');
+  r.onerror=e=>toast(({'not-allowed':'Izin mikrofon ditolak. Izinkan mikrofon di pengaturan browser.','service-not-allowed':'Izin mikrofon ditolak. Izinkan mikrofon di pengaturan browser.','no-speech':'Tidak ada suara terdengar, coba lagi.','network':'Pengenalan suara butuh koneksi internet.','audio-capture':'Mikrofon tidak ditemukan.','language-not-supported':'Bahasa Indonesia belum didukung di browser ini.'})[e.error]||'Suara tidak terbaca, coba lagi.');
   r.onend=()=>b&&b.classList.remove('rec');
   try{r.start();toast('Silakan bicara, misal: makan 800')}catch{toast('Mikrofon tidak bisa dipakai')}
 }
@@ -667,6 +685,19 @@ function confetti(){
   host.className='confetti';host.setAttribute('aria-hidden','true');
   for(let i=0;i<70;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.background=cols[i%cols.length];s.style.animationDelay=(Math.random()*.25)+'s';s.style.setProperty('--dx',(Math.random()*240-120)+'px');s.style.setProperty('--r',(Math.random()*720-360)+'deg');host.appendChild(s)}
   document.body.appendChild(host);setTimeout(()=>host.remove(),2800);
+}
+/* Grafik 7 hari terakhir & tantangan hari tanpa pengeluaran */
+const kk=v=>v>=1e6?+(v/1e6).toFixed(1)+'jt':v>=1e3?Math.round(v/1e3)+'k':String(v);
+function weekCard(){
+  const L=[6,5,4,3,2,1,0].map(i=>{const d=iso(new Date(Date.now()-i*864e5));return{d,label:new Date(d+'T00:00').toLocaleDateString('id-ID',{weekday:'short'}),v:S.tx.filter(t=>t.type==='keluar'&&t.date===d).reduce((a,t)=>a+t.amount,0)}});
+  const max=Math.max(1,...L.map(x=>x.v)),tot=L.reduce((a,x)=>a+x.v,0),cols=['--c-indigo','--c-sky','--c-teal','--c-mint','--c-amber','--c-rose','--c-violet'];
+  return card('7 hari terakhir',`<p class="lead">Total ${rp(tot)} · rata-rata ${rp(Math.round(tot/7))} per hari</p><div class="wk">${L.map((x,i)=>`<div class="wkcol${x.d===iso()?' today':''}" title="${x.label}: ${rp(x.v)}"><span class="wkval">${x.v?kk(x.v):'–'}</span><i style="height:${Math.max(6,x.v/max*100)}%;background:var(${cols[i]})"></i><small>${x.label}</small></div>`).join('')}</div>`)
+}
+function challengeCard(){
+  const days=[6,5,4,3,2,1,0].map(i=>{const d=iso(new Date(Date.now()-i*864e5));return{d,zero:!S.tx.some(t=>t.type==='keluar'&&t.date===d)}});
+  const n=days.filter(x=>x.zero).length;
+  const msg=n>=5?'Luar biasa, hampir tiap hari hemat! 🏆':n>=3?'Bagus, terus pertahankan.':'Coba beberapa hari tanpa pengeluaran.';
+  return card('Tantangan 7 hari',`<div class="chal"><div class="chal-n"><b data-tick="${n}">${n}</b><small>dari 7 hari</small></div><div><p class="lead">Hari tanpa pengeluaran. ${msg}</p><div class="dots">${days.map(x=>`<span class="dot${x.zero?' ok':''}" title="${x.d}"></span>`).join('')}</div></div></div>`)
 }
 /* Sorotan kartu mengikuti kursor (hanya perangkat dengan kursor) */
 document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const c=e.target.closest&&e.target.closest('.card,.tile,.goal');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
@@ -700,7 +731,7 @@ if(a==='savepinmsg'){const v=($('#pinmsg')||{}).value||'Duitku';pinMsg=v.trim()|
 if(a==='clearphoto'){pinPhoto='';savePin();toast('Foto dihapus');render();return}
 if(a==='setpin'||a==='changepin'){
   showDlg(modal(a==='setpin'?'Atur PIN':'Ganti PIN',`<label class="field">PIN baru (4 digit)<input id="np1" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="····"></label>
-  <label class="field">Ulangi PIN<input id="np2" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="····"></label>`,
+  `,
   btn('close','Batal','','','ghost')+btn('savepin','Simpan','','','p'),'lock'));
   return;
 }
@@ -709,7 +740,7 @@ if(a==='biooff'){bioClear();toast('Sidik jari dimatikan');render();return}
 if(a==='savepin'){
   const p1=($('#np1')||{}).value||'',p2=($('#np2')||{}).value||'';
   if(!/^\d{4}$/.test(p1))return toast('PIN harus 4 angka');
-  if(p1!==p2)return toast('PIN tidak sama');
+  
   pin=p1;savePin();$('#dlg').close();toast('PIN disimpan');render();return;
 }
 if(a==='removepin'){

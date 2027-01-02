@@ -960,3 +960,557 @@ body::before{
   filter:blur(12px);animation:drift 28s ease-in-out infinite alternate;
 }
 @keyframes drift{to{transform:translate(70vw,38vh) scale(1.2)}}
+
+/* ==========================================================
+   Menu Setelan: lebih rapi
+   ========================================================== */
+.setbox button,.setbox .filebtn,.setbtns button{white-space:nowrap}
+.setitem>.setbtns,.setitem>.filebtn{flex:none}
+.setitem{transition:background .2s}
+.setitem:hover{background:color-mix(in srgb,var(--accent) 3%,transparent)}
+.settxt small{line-height:1.4}
+.setgrp h2{display:flex;align-items:center;gap:8px}
+.setgrp h2::after{content:"";flex:1;height:1px;background:var(--line);margin-right:4px}
+.setbox{border-radius:22px}
+@media (max-width:899px){
+  .setitem{flex-wrap:wrap;row-gap:10px}
+  .setitem>.settxt{flex:1 1 200px}
+  .setitem>.setbtns,.setitem>.filebtn{margin-left:auto}
+  .setitem.stack>.setinput{width:100%}
+}
+@media (min-width:900px){
+  .setpage{max-width:1060px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+  .setpage>.setgrp:last-child{grid-column:1/-1}
+  .setitem{padding:16px 18px}
+}
+
+/* ==========================================================
+   Setelan di HP: daftar bersih, judul di atas, kontrol di bawah (lebar penuh)
+   ========================================================== */
+@media (max-width:899px){
+  .setbox{border-radius:20px}
+  .setitem,.setitem.stack{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:12px;padding:16px}
+  .setitem>.settxt{flex:none;gap:2px}
+  .settxt b{font-size:15.5px}
+  .setitem>.setbtns,.setbtns{justify-content:flex-start;margin-left:0;width:100%}
+  .setitem>.setbtns button,.setbtns button{min-height:44px;padding:0 18px;border-radius:14px}
+  .setitem>.filebtn{align-self:flex-start;min-height:44px;border-radius:14px}
+  .setinput{width:100%}
+  .setinput input{min-height:44px}
+  .sseg button{min-height:44px;font-size:14px}
+  .bgrow{gap:12px}
+  .bgswatch{width:44px;height:44px;border-radius:14px}
+  .photoprev{height:96px}
+}
+@media (max-width:899px){
+  .setitem>button{align-self:flex-start;min-height:44px;padding:0 18px;border-radius:14px}
+}
+
+/* ==========================================================
+   Semua layar: Transaksi, form, Laporan, pencarian, layar kunci
+   ========================================================== */
+/* Transaksi: filter rapi dalam kisi 2 kolom */
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.filters select,.filters input{flex:none;width:100%;min-height:44px;border-radius:14px;font-size:14px}
+.filters button{min-height:44px;border-radius:14px;width:100%}
+.tstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tstats span{display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:14px;padding:9px 12px;font-size:12.5px;background:var(--card)}
+.tstats b{margin-left:0;font-size:13.5px}
+.txlist{border-radius:24px}
+.txday{font-size:11px;letter-spacing:.08em}
+.txrow{border-radius:18px}
+.search input{font-size:15px}
+@media (min-width:900px){.filters{grid-template-columns:repeat(4,minmax(0,1fr))}.tstats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Form Anggaran, Tagihan, Target */
+dialog .field{font-size:13px;font-weight:600;color:var(--mute)}
+dialog .field input,dialog .field select{min-height:52px;border-radius:16px;font-weight:600}
+dialog .qadd{display:flex;gap:6px;flex-wrap:nowrap;margin:8px 0 16px}
+dialog .qadd button{flex:1;min-height:38px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-weight:700;font-size:13px}
+dialog .qadd button:active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+dialog .qadd.wrapchips{flex-wrap:wrap}
+dialog .qadd.wrapchips button{flex:none}
+dialog .pick span{border-radius:999px;padding:9px 16px;font-weight:700}
+dialog legend{font-weight:600}
+dialog .act>.p{border-radius:16px}
+
+/* Laporan */
+.pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:color-mix(in srgb,var(--ink) 6%,transparent);padding:4px;border-radius:16px}
+.pills button{border:0;background:transparent;box-shadow:none;border-radius:12px;min-height:40px;font-size:13px;color:var(--mute)}
+.pills button:hover{background:var(--card);color:var(--ink)}
+#ask{font-size:15px}
+.askout{animation:rise .4s cubic-bezier(.2,.7,.2,1) both}
+.gitem{border-radius:16px;transition:transform .15s,background .15s}
+.gitem:hover{background:var(--accent-soft)}
+#gq{min-height:50px;border-radius:16px;font-size:15px;padding-left:16px}
+#gres .gitem{padding:12px 14px}
+
+/* ==========================================================
+   Anggaran & Tagihan: gaya dashboard profesional
+   ========================================================== */
+.banner,.banner.v,.banner.p,.banner.t{
+  position:relative;overflow:hidden;color:var(--ink);
+  background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 94%,var(--accent)));
+  border:1px solid var(--line);box-shadow:var(--shadow);
+  border-radius:24px;padding:22px 24px 22px 28px;
+}
+.banner::before{content:"";position:absolute;left:0;top:20px;bottom:20px;width:4px;border-radius:0 4px 4px 0;background:var(--accent)}
+.banner.p::before{background:var(--coral)}
+.banner.t::before{background:var(--sage)}
+.banner small{color:var(--mute);font-size:12.5px;font-weight:600;letter-spacing:.02em}
+.banner b{color:var(--ink);font-size:2.05rem;margin:4px 0 2px}
+.orb{background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--line) 0);width:72px;height:72px}
+.orb span{background:var(--card);color:var(--ink);width:58px;height:58px;font-size:13px;font-family:var(--display)}
+
+/* Anggaran: baris di HP seperti kartu */
+@media (max-width:899px){
+  .dense .drow.bud{padding:16px 16px 14px;gap:10px 12px;border-bottom:1px solid var(--line)}
+  .dense .drow.bud .dcell[data-l]::before,.dense .drow.bil .dcell[data-l]::before{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em}
+  .dense .drow.bud .dcat{font-size:15px}
+  .dense .drow.bud .dbarc .bar{height:8px}
+  .dense .drow.bud .dact,.dense .drow.bil .dact{gap:6px}
+  .dense .drow.bud .dact button,.dense .drow.bil .dact button{flex:1;justify-content:center;min-height:40px}
+  .dense .drow.bud .dact button.danger,.dense .drow.bil .dact button.danger{flex:0 0 52px}
+}
+/* Tagihan: tanggal jadi blok kecil, nominal menonjol */
+@media (max-width:899px){
+  .dense .drow.bil{padding:16px;gap:10px 12px;border-bottom:1px solid var(--line)}
+  .dense .drow.bil .dcell:first-child{font-weight:700;font-size:13px;color:var(--accent)}
+  .dense .drow.bil .dcell.r{font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+}
+@media (min-width:900px){
+  .dense .drow.bud .dcell.r.strong{font-weight:800}
+  .dense .drow.bil .dcell:first-child{font-weight:700;color:var(--accent);font-size:13px}
+  .dense .drow.bil .dcell.r{font-weight:800;font-variant-numeric:tabular-nums}
+}
+.dense .drow.bud.o{background:color-mix(in srgb,var(--coral) 4%,transparent)}
+.dense .drow.bil.o{background:color-mix(in srgb,var(--coral) 4%,transparent)}
+.dense .drow.bil.w{background:color-mix(in srgb,var(--warn) 4%,transparent)}
+.dense .drow.bil.ok{opacity:.6}
+
+/* ==========================================================
+   Versi berwarna: palet hidup tapi terkontrol
+   ========================================================== */
+:root{
+  --c-indigo:#4f46e5; --c-violet:#7c3aed; --c-teal:#0d9488; --c-mint:#10b981;
+  --c-rose:#e11d48; --c-amber:#f59e0b; --c-sky:#0284c7; --c-pink:#db2777;
+}
+:root[data-t=dark]{
+  --c-indigo:#818cf8; --c-violet:#a78bfa; --c-teal:#2dd4bf; --c-mint:#34d399;
+  --c-rose:#fb7185; --c-amber:#fbbf24; --c-sky:#38bdf8; --c-pink:#f472b6;
+}
+body::before{background:radial-gradient(circle,color-mix(in srgb,var(--c-violet) 20%,transparent),transparent 65%)}
+body{
+  background:
+    radial-gradient(60rem 36rem at -10% -14%,color-mix(in srgb,var(--c-sky) 18%,transparent),transparent 60%),
+    radial-gradient(50rem 32rem at 112% -10%,color-mix(in srgb,var(--c-mint) 16%,transparent),transparent 62%),
+    radial-gradient(44rem 30rem at 60% 115%,color-mix(in srgb,var(--c-pink) 12%,transparent),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+}
+
+/* Banner bergradasi warna-warni */
+.banner,.banner.v,.banner.p,.banner.t{color:#fff;border:0;box-shadow:0 22px 44px -26px rgba(15,23,42,.6)}
+.banner.v{background:linear-gradient(135deg,var(--c-indigo),var(--c-violet) 55%,var(--c-sky))}
+.banner.p{background:linear-gradient(135deg,var(--c-rose),var(--c-pink) 55%,var(--c-amber))}
+.banner.t{background:linear-gradient(135deg,var(--c-teal),var(--c-mint) 55%,var(--c-sky))}
+.banner::before{display:none}
+.banner small{color:rgba(255,255,255,.82)}
+.banner b{color:#fff}
+.orb{background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.25) 0)}
+.orb span{background:rgba(15,23,42,.28);color:#fff}
+
+/* Kartu saldo & ringkasan: aksen warna */
+.tile.ok{background:linear-gradient(160deg,color-mix(in srgb,var(--c-mint) 16%,var(--card)),var(--card) 70%)}
+.tile.w{background:linear-gradient(160deg,color-mix(in srgb,var(--c-amber) 20%,var(--card)),var(--card) 70%)}
+.tile.o{background:linear-gradient(160deg,color-mix(in srgb,var(--c-rose) 16%,var(--card)),var(--card) 70%)}
+.goal.g0{background:linear-gradient(155deg,color-mix(in srgb,var(--c-violet) 16%,var(--card)),var(--card) 70%)}
+.goal.g1{background:linear-gradient(155deg,color-mix(in srgb,var(--c-amber) 18%,var(--card)),var(--card) 70%)}
+.goal.g2{background:linear-gradient(155deg,color-mix(in srgb,var(--c-teal) 18%,var(--card)),var(--card) 70%)}
+.health{background:linear-gradient(135deg,color-mix(in srgb,var(--c-violet) 14%,var(--card)),color-mix(in srgb,var(--c-mint) 14%,var(--card)) 70%)}
+.hring{background:conic-gradient(var(--c-violet) calc(var(--p)*1%),var(--line) 0)}
+.gring .gf{stroke:var(--c-violet)}
+.goal .bar i,.bar i.rank{background:linear-gradient(90deg,var(--c-indigo),var(--c-pink),var(--c-amber))}
+.bar i{background:linear-gradient(90deg,var(--c-mint),var(--c-teal))}
+.bar i.w{background:linear-gradient(90deg,var(--c-amber),#f97316)}
+.bar i.o{background:linear-gradient(90deg,var(--c-rose),var(--c-pink))}
+
+/* Menu cepat: warna bergantian yang lebih kaya */
+.qgrid button:nth-child(4n+1) .qi{background:color-mix(in srgb,var(--c-indigo) 15%,transparent);color:var(--c-indigo)}
+.qgrid button:nth-child(4n+2) .qi{background:color-mix(in srgb,var(--c-rose) 15%,transparent);color:var(--c-rose)}
+.qgrid button:nth-child(4n+3) .qi{background:color-mix(in srgb,var(--c-mint) 17%,transparent);color:var(--c-mint)}
+.qgrid button:nth-child(4n+4) .qi{background:color-mix(in srgb,var(--c-amber) 20%,transparent);color:#b45309}
+:root[data-t=dark] .qgrid button:nth-child(4n+4) .qi{color:var(--c-amber)}
+
+/* Anggaran: ikon kategori berwarna */
+.dense .drow.bud .dcat .ico{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;font-size:18px;flex:none;background:color-mix(in srgb,var(--cc,var(--c-indigo)) 16%,transparent)}
+.dense .drow.bud:not(.head):nth-child(5n+2) .dcat .ico{--cc:var(--c-indigo)}
+.dense .drow.bud:not(.head):nth-child(5n+3) .dcat .ico{--cc:var(--c-rose)}
+.dense .drow.bud:not(.head):nth-child(5n+4) .dcat .ico{--cc:var(--c-teal)}
+.dense .drow.bud:not(.head):nth-child(5n+5) .dcat .ico{--cc:var(--c-amber)}
+.dense .drow.bud:not(.head):nth-child(5n+6) .dcat .ico{--cc:var(--c-violet)}
+.dense .drow.bud:not(.head):nth-child(5n+1) .dcat .ico{--cc:var(--c-sky)}
+.dense .drow.bud.o,.dense .drow.bil.o{background:color-mix(in srgb,var(--c-rose) 7%,transparent)}
+.dense .drow.bud.w,.dense .drow.bil.w{background:color-mix(in srgb,var(--c-amber) 8%,transparent)}
+.dense .drow.bil .dcell:first-child{color:var(--c-indigo)}
+
+/* Status pill berwarna */
+em.ok{background:color-mix(in srgb,var(--c-mint) 20%,transparent);color:#047857}
+:root[data-t=dark] em.ok{color:var(--c-mint)}
+em.o{background:color-mix(in srgb,var(--c-rose) 16%,transparent);color:#be123c}
+:root[data-t=dark] em.o{color:var(--c-rose)}
+em.w{background:color-mix(in srgb,var(--c-amber) 22%,transparent);color:#b45309}
+:root[data-t=dark] em.w{color:var(--c-amber)}
+
+/* Tombol utama & FAB */
+button.p{background:linear-gradient(135deg,var(--c-indigo),var(--c-pink))}
+:root[data-t=dark] button.p{background:linear-gradient(135deg,#e0e7ff,#fbcfe8);color:#1e1b4b}
+#fab{background:linear-gradient(135deg,var(--c-indigo),var(--c-pink) 60%,var(--c-amber))}
+
+/* ==========================================================
+   Ringkasan berwarna + fitur 7 hari & tantangan
+   ========================================================== */
+.hero{background:linear-gradient(135deg,var(--c-indigo) 0%,var(--c-violet) 50%,var(--c-pink) 100%)}
+:root[data-t=dark] .hero{background:linear-gradient(135deg,#312e81 0%,#6d28d9 50%,#be185d 100%)}
+.hero::before{background:conic-gradient(from var(--spin),transparent 0 18%,rgba(255,255,255,.18) 26%,transparent 36% 68%,rgba(253,230,138,.22) 78%,transparent 90%)}
+.qbox{background:linear-gradient(135deg,color-mix(in srgb,var(--c-teal) 12%,var(--card)),color-mix(in srgb,var(--c-violet) 10%,var(--card)) 70%)}
+.sect::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c-pink);margin-right:8px;vertical-align:middle}
+.grid>.card:nth-child(4n+1){background:linear-gradient(160deg,color-mix(in srgb,var(--c-indigo) 9%,var(--card)),var(--card) 60%)}
+.grid>.card:nth-child(4n+2){background:linear-gradient(160deg,color-mix(in srgb,var(--c-rose) 8%,var(--card)),var(--card) 60%)}
+.grid>.card:nth-child(4n+3){background:linear-gradient(160deg,color-mix(in srgb,var(--c-teal) 9%,var(--card)),var(--card) 60%)}
+.grid>.card:nth-child(4n+4){background:linear-gradient(160deg,color-mix(in srgb,var(--c-amber) 10%,var(--card)),var(--card) 60%)}
+
+/* 7 hari terakhir */
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:180px;align-items:end;margin-top:6px}
+.wkcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.wkcol i{display:block;width:100%;max-width:30px;border-radius:12px 12px 6px 6px;transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.7,.2,1)}
+.wkcol .wkval{font-size:10.5px;font-weight:700;color:var(--mute);margin-bottom:5px;font-variant-numeric:tabular-nums}
+.wkcol small{font-size:11px;margin-top:6px;color:var(--mute);text-transform:capitalize}
+.wkcol.today small{color:var(--ink);font-weight:800}
+.wkcol.today i{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent),0 8px 18px -8px currentColor}
+
+/* Tantangan 7 hari */
+.chal{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.chal-n{flex:none;width:92px;height:92px;border-radius:28px;display:grid;place-content:center;text-align:center;background:linear-gradient(135deg,var(--c-teal),var(--c-mint) 60%,var(--c-amber));color:#fff;box-shadow:0 16px 28px -16px var(--c-teal)}
+.chal-n b{font-family:var(--display);font-size:2.2rem;line-height:1;font-variant-numeric:tabular-nums}
+.chal-n small{color:rgba(255,255,255,.92);font-size:11px;font-weight:700}
+.chal>div:last-child{flex:1 1 180px;min-width:0}
+.dots{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.dot{width:16px;height:16px;border-radius:50%;background:color-mix(in srgb,var(--c-rose) 32%,transparent);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.dot.ok{background:var(--c-mint);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-mint) 22%,transparent)}
+.page.enter .dot{animation:rise .5s cubic-bezier(.34,1.56,.64,1) both}
+.page.enter .dot:nth-child(2){animation-delay:.05s}.page.enter .dot:nth-child(3){animation-delay:.1s}.page.enter .dot:nth-child(4){animation-delay:.15s}.page.enter .dot:nth-child(5){animation-delay:.2s}.page.enter .dot:nth-child(6){animation-delay:.25s}.page.enter .dot:nth-child(7){animation-delay:.3s}
+
+/* === Catat dari foto struk === */
+.strukbtn{display:inline-grid;place-items:center;cursor:pointer;flex:none}
+.strukbtn input{display:none}
+.struk-mini{display:block;position:static;flex:none;width:100%;height:auto;max-height:96px;object-fit:cover;border-radius:14px;margin:0 0 10px;box-shadow:0 6px 18px rgba(15,23,42,.15)}
+
+/* === Foto Resi Utuh (tidak terpotong) & Zoom === */
+.struk-wrap{display:flex;flex-direction:column;gap:6px;margin:0 0 10px;padding:8px;border-radius:16px;background:color-mix(in srgb,var(--bg) 80%,var(--card));border:1px solid var(--line);cursor:zoom-in}
+.struk-cap{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--ink)}
+.struk-cap small{font-size:11px;font-weight:600;color:var(--accent)}
+.struk-full{display:block;width:100%;height:auto;max-height:220px;object-fit:contain;border-radius:10px;background:#0001}
+.struk{display:block;max-width:100%;max-height:60vh;object-fit:contain;margin:auto;border-radius:12px}
+.strukzoom{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,18,.92);backdrop-filter:blur(6px)}
+.strukzoom.open{display:flex;animation:lockin .2s ease}
+.strukzoom img{max-width:100%;max-height:90vh;width:auto;height:auto;object-fit:contain;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.strukzoom .sz-close{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:18px;font-weight:700;display:grid;place-items:center;cursor:pointer}
+
+
+/* ===== Duitku v39 · Modern Fintech UI Polish (2027) ===== */
+:root {
+  --r-card: 22px;
+  --r-btn: 14px;
+  --r-pill: 999px;
+}
+
+/* Smoother elevated cards across all 6 pages */
+.card, .goal, .setbox, .qbox, .daily, .proj {
+  border-radius: var(--r-card) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04) !important;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease !important;
+}
+[data-t="dark"] .card,
+[data-t="dark"] .goal,
+[data-t="dark"] .setbox,
+[data-t="dark"] .qbox,
+[data-t="dark"] .daily,
+[data-t="dark"] .proj {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Hero card (Ringkasan) refined gradient & glassmorphic balance accounts */
+.hero {
+  border-radius: 26px !important;
+  background: linear-gradient(135deg, #0f172a 0%, #0f4c75 55%, #0f8f6a 100%) !important;
+  box-shadow: 0 20px 44px -16px rgba(15, 76, 117, 0.45) !important;
+}
+.hero .bal {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+.hero .accs button {
+  background: rgba(255, 255, 255, 0.11) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 16px !important;
+}
+.hero .flowrow {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Quick menu tiles & quickbox */
+.qgrid button {
+  border-radius: 18px !important;
+  border: 1px solid rgba(148, 163, 184, 0.14) !important;
+  box-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.06) !important;
+}
+.qgrid .qi {
+  border-radius: 14px !important;
+}
+.qrow input {
+  border-radius: var(--r-btn) !important;
+}
+
+/* Banner cards (Anggaran, Tagihan, Target) */
+.banner {
+  border-radius: 24px !important;
+  box-shadow: 0 16px 36px -14px rgba(15, 23, 42, 0.25) !important;
+}
+.banner .orb {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+/* Transaksi list & filter pills */
+.txtools .search {
+  border-radius: 16px !important;
+}
+.txtools .filters select,
+.txtools .filters button {
+  border-radius: 12px !important;
+}
+.txrow {
+  border-radius: 16px !important;
+  margin-bottom: 4px;
+  transition: background 0.15s ease, transform 0.15s ease !important;
+}
+.txrow .txico {
+  border-radius: 14px !important;
+}
+.txamt b, .mrow b, .dcell.r, .tstats b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Progress bars (Anggaran & Target) */
+.bar {
+  border-radius: var(--r-pill) !important;
+  height: 10px !important;
+  overflow: hidden;
+}
+.bar > i {
+  border-radius: var(--r-pill) !important;
+}
+
+/* Goal cards */
+.goal .top .ico {
+  border-radius: 16px !important;
+}
+.goal .foot button {
+  border-radius: 12px !important;
+}
+
+/* Laporan calendar heatmap & charts */
+.cal button {
+  border-radius: 12px !important;
+}
+.wkcol i {
+  border-radius: 10px 10px 4px 4px !important;
+}
+
+/* Primary buttons & FAB */
+button.p, #fab {
+  border-radius: var(--r-btn) !important;
+  box-shadow: 0 8px 20px -8px rgba(15, 111, 174, 0.45) !important;
+}
+#fab {
+  border-radius: 999px !important;
+}
+
+
+/* ==========================================================
+   Duitku v40 · Premium Colorful Fintech UI (2027 Edition)
+   ========================================================== */
+:root {
+  --v40-indigo: #4f46e5;
+  --v40-violet: #7c3aed;
+  --v40-fuchsia: #db2777;
+  --v40-sky: #0284c7;
+  --v40-teal: #0d9488;
+  --v40-emerald: #10b981;
+  --v40-amber: #f59e0b;
+  --v40-rose: #e11d48;
+}
+
+/* Vibrant subtle ambient background */
+body {
+  background:
+    radial-gradient(58rem 34rem at -12% -10%, rgba(79, 70, 229, 0.16), transparent 60%),
+    radial-gradient(52rem 30rem at 112% -6%, rgba(16, 185, 129, 0.14), transparent 58%),
+    radial-gradient(46rem 28rem at 50% 110%, rgba(219, 39, 119, 0.10), transparent 60%),
+    var(--bg) !important;
+}
+:root[data-t="dark"] body {
+  background:
+    radial-gradient(58rem 34rem at -12% -10%, rgba(99, 102, 241, 0.22), transparent 60%),
+    radial-gradient(52rem 30rem at 112% -6%, rgba(45, 212, 191, 0.16), transparent 58%),
+    radial-gradient(46rem 28rem at 50% 110%, rgba(244, 114, 182, 0.12), transparent 60%),
+    #060b18 !important;
+}
+
+/* ===== HERO RINGKASAN: Ultra-Premium Colorful Card ===== */
+.hero {
+  border-radius: 28px !important;
+  background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 42%, #0284c7 76%, #0d9488 100%) !important;
+  box-shadow: 0 24px 50px -18px rgba(67, 56, 202, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  padding: 24px 22px 20px !important;
+}
+.hero .bal {
+  font-size: clamp(2.25rem, 9vw, 3.1rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.04em !important;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+}
+.hero .accs button {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  backdrop-filter: blur(14px) saturate(1.4) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.4) !important;
+  border-radius: 18px !important;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease !important;
+}
+.hero .accs button:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+  transform: translateY(-2px);
+}
+.hero .accs button:nth-child(1) .ai { background: linear-gradient(135deg, #f59e0b, #fbbf24) !important; color: #1e1b4b !important; }
+.hero .accs button:nth-child(2) .ai { background: linear-gradient(135deg, #10b981, #34d399) !important; color: #064e3b !important; }
+.hero .accs button:nth-child(3) .ai { background: linear-gradient(135deg, #38bdf8, #818cf8) !important; color: #0f172a !important; }
+.hero .flowrow {
+  background: rgba(15, 23, 42, 0.26) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 18px !important;
+  padding: 12px 14px !important;
+  backdrop-filter: blur(8px);
+}
+.hero .flowrow span:nth-child(1) b { color: #6ee7b7 !important; }
+.hero .flowrow span:nth-child(2) b { color: #fda4af !important; }
+.hero .flowrow span:nth-child(3) b { color: #fde68a !important; }
+
+/* ===== QUICK MENU TILES: Colorful Icon Badges ===== */
+.qgrid button {
+  background: color-mix(in srgb, var(--card) 90%, transparent) !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.12) !important;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease !important;
+}
+.qgrid button:hover { transform: translateY(-2px); box-shadow: 0 12px 26px -10px rgba(79, 70, 229, 0.22) !important; }
+.qgrid .qi {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 15px !important;
+  color: #fff !important;
+  box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.35);
+}
+.qgrid button:nth-child(8n+1) .qi { background: linear-gradient(135deg, #e11d48, #fb7185) !important; }
+.qgrid button:nth-child(8n+2) .qi { background: linear-gradient(135deg, #059669, #34d399) !important; }
+.qgrid button:nth-child(8n+3) .qi { background: linear-gradient(135deg, #4f46e5, #818cf8) !important; }
+.qgrid button:nth-child(8n+4) .qi { background: linear-gradient(135deg, #d97706, #fbbf24) !important; }
+.qgrid button:nth-child(8n+5) .qi { background: linear-gradient(135deg, #0284c7, #38bdf8) !important; }
+.qgrid button:nth-child(8n+6) .qi { background: linear-gradient(135deg, #7c3aed, #c084fc) !important; }
+.qgrid button:nth-child(8n+7) .qi { background: linear-gradient(135deg, #0d9488, #2dd4bf) !important; }
+.qgrid button:nth-child(8n+8) .qi { background: linear-gradient(135deg, #db2777, #f472b6) !important; }
+
+/* ===== CATAT CEPAT & DAILY CARDS ===== */
+.qbox {
+  background: linear-gradient(135deg, color-mix(in srgb, #4f46e5 9%, var(--card)), color-mix(in srgb, #0d9488 8%, var(--card))) !important;
+  border: 1px solid color-mix(in srgb, #4f46e5 20%, var(--line)) !important;
+}
+.daily {
+  background: linear-gradient(135deg, color-mix(in srgb, #10b981 14%, var(--card)), color-mix(in srgb, #0284c7 8%, var(--card))) !important;
+  border: 1px solid color-mix(in srgb, #10b981 26%, var(--line)) !important;
+}
+.daily.over {
+  background: linear-gradient(135deg, color-mix(in srgb, #e11d48 14%, var(--card)), color-mix(in srgb, #f59e0b 8%, var(--card))) !important;
+  border: 1px solid color-mix(in srgb, #e11d48 28%, var(--line)) !important;
+}
+.proj {
+  background: linear-gradient(135deg, color-mix(in srgb, #7c3aed 10%, var(--card)), color-mix(in srgb, #0284c7 8%, var(--card))) !important;
+}
+
+/* ===== BANNER ANGGARAN, TAGIHAN, TARGET ===== */
+.banner.v {
+  background: linear-gradient(135deg, #312e81 0%, #6366f1 55%, #06b6d4 100%) !important;
+  box-shadow: 0 20px 44px -16px rgba(99, 102, 241, 0.50) !important;
+}
+.banner.p {
+  background: linear-gradient(135deg, #9f1239 0%, #e11d48 52%, #f59e0b 100%) !important;
+  box-shadow: 0 20px 44px -16px rgba(225, 29, 72, 0.45) !important;
+}
+.banner.t {
+  background: linear-gradient(135deg, #065f46 0%, #10b981 52%, #0284c7 100%) !important;
+  box-shadow: 0 20px 44px -16px rgba(16, 185, 129, 0.45) !important;
+}
+
+/* ===== NAVIGASI & FAB PREMIUM ===== */
+nav > button[aria-current] {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed) !important;
+  color: #fff !important;
+  box-shadow: 0 8px 18px -6px rgba(79, 70, 229, 0.55) !important;
+}
+nav > button[aria-current] .ic {
+  color: #fff !important;
+  stroke: #fff !important;
+}
+#fab {
+  background: linear-gradient(135deg, #4f46e5 0%, #db2777 55%, #f59e0b 100%) !important;
+  box-shadow: 0 14px 32px -8px rgba(79, 70, 229, 0.65) !important;
+}
+button.p {
+  background: linear-gradient(135deg, #4f46e5, #0284c7) !important;
+  color: #fff !important;
+  border: 0 !important;
+  box-shadow: 0 8px 20px -8px rgba(79, 70, 229, 0.55) !important;
+}
+
+/* ===== KARTU & TRANSAKSI ===== */
+.txrow .txico.masuk {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.20), rgba(52, 211, 153, 0.10)) !important;
+}
+.txrow .txico.keluar {
+  background: linear-gradient(135deg, rgba(225, 29, 72, 0.18), rgba(251, 113, 133, 0.09)) !important;
+}
+.txrow .txico.transfer {
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.18), rgba(56, 189, 248, 0.12)) !important;
+}
+
+/* Header icon buttons polish */
+.hact > button.icon {
+  background: color-mix(in srgb, var(--card) 92%, transparent) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  box-shadow: 0 6px 16px -8px rgba(15, 23, 42, 0.18) !important;
+}
+
+/* Brand logo in sidebar */
+nav .logo {
+  background: linear-gradient(135deg, #1e1b4b, #4f46e5, #10b981) !important;
+  box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.5) !important;
+}
