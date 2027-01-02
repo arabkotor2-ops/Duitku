@@ -401,10 +401,69 @@ function shareWrap(){const c=document.createElement('canvas');c.width=1080;c.hei
 slides.forEach(([l,v],i)=>{x.font='400 40px sans-serif';x.fillText(l,80,300+i*250);x.font='800 80px sans-serif';x.fillText(v,80,400+i*250,920)});
 c.toBlob(b=>{const f=new File([b],'rekap-duitku.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else download(f.name,b,f.type)})}
 
+
+/* === Gemini Vision AI (OCR struk akurat) === */
+let geminiKey='';try{geminiKey=localStorage.duitku_gemini_key||''}catch{}
+function saveGeminiKey(k){geminiKey=(k||'').trim();try{if(geminiKey)localStorage.duitku_gemini_key=geminiKey;else localStorage.removeItem('duitku_gemini_key')}catch{}}
+async function readStrukGemini(dataUrl){
+  if(!geminiKey)throw new Error('NO_KEY');
+  const m=dataUrl.match(/^data:(image\/[^;]+);base64,(.+)$/);
+  if(!m)throw new Error('IMG_ERR');
+  const mimeType=m[1],b64=m[2];
+  const catNames=CATS.map(c=>catName(c)).join(', ');
+  const prompt=`Baca foto struk/resi belanja Jepang atau Indonesia ini dengan sangat akurat.
+Kembalikan HANYA JSON murni tanpa markdown/backticks dengan format:
+{"total":angka_bulat,"date":"YYYY-MM-DD","category":"pilih_satu","note":"nama_toko_dan_ringkasan_singkat","items":"daftar_singkat_item_dan_harga"}
+Aturan:
+- total: total akhir yang dibayar (TOTAL / 合計 / お会計 / Grand Total), bukan kembalian (お釣り) atau uang tunai (お預り). Angka bulat saja.
+- date: tanggal transaksi di struk format YYYY-MM-DD. Jika tidak terbaca, kosongkan "".
+- category: pilih SATU paling cocok dari daftar berikut: ${catNames}.
+- note: nama toko + ringkasan singkat (misal "Ramen Shio + Ocha" atau "Belanja Seiyu").
+- items: daftar item singkat dipisah koma (misal "Ramen ¥1350, Ocha ¥230").`;
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`;
+  const res=await fetch(url,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      contents:[{parts:[{text:prompt},{inline_data:{mime_type:mimeType,data:b64}}]}],
+      generationConfig:{temperature:0.1,response_mime_type:'application/json'}
+    })
+  });
+  if(!res.ok){
+    const errText=await res.text().catch(()=>'');
+    throw new Error('API_'+res.status+'_'+errText.slice(0,120));
+  }
+  const j=await res.json();
+  const txt=j?.candidates?.[0]?.content?.parts?.[0]?.text||'';
+  const clean=txt.replace(/```json|```/g,'').trim();
+  const parsed=JSON.parse(clean);
+  return {
+    amount:Math.round(+parsed.total||0),
+    date:/^\d{4}-\d{2}-\d{2}$/.test(parsed.date||'')?parsed.date:'',
+    category:parsed.category||'',
+    note:parsed.note||'',
+    items:parsed.items||''
+  };
+}
+function showFullStruk(src){
+  if(!src)return;
+  let ov=document.getElementById('strukzoom');
+  if(!ov){
+    ov=document.createElement('div');
+    ov.id='strukzoom';
+    ov.className='strukzoom';
+    ov.innerHTML='<button type="button" class="sz-close" aria-label="Tutup">✕</button><img alt="Foto resi utuh">';
+    ov.onclick=()=>ov.classList.remove('open');
+    document.body.appendChild(ov);
+  }
+  ov.querySelector('img').src=src;
+  ov.classList.add('open');
+}
+
 /* Foto struk: hanya tersimpan di HP ini */
 const idb=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open('duitku_struk',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=rej;o.onsuccess=()=>{const t=o.result.transaction('s',mode),r=fn(t.objectStore('s'));t.oncomplete=()=>res(r.result);t.onerror=rej}});
 async function struk(id){let src;try{src=await idb('readonly',s=>s.get(id))}catch{return toast('Foto tidak bisa dibuka di browser ini')}
-showDlg(modal('Foto struk',src?`<img class="struk" src="${src}" alt="Struk">`:'<p class="lead">Belum ada foto. Foto hanya disimpan di HP ini.</p>',
+showDlg(modal('Foto struk',src?`<div class="struk-wrap" onclick="showFullStruk('${src}')"><img class="struk-full" src="${src}" alt="Struk"></div>`:'<p class="lead">Belum ada foto. Foto hanya disimpan di HP ini.</p>',
 `<label class="filebtn">${src?'Ganti foto':'Pilih atau ambil foto'}<input type="file" id="struk" data-tx="${id}" accept="image/*" hidden></label>${src?btn('strukdel','Hapus foto',id,'','danger'):''}`,'camera'))}
 document.addEventListener('change',e=>{if(e.target.id!=='struk')return;const id=e.target.dataset.tx,f=e.target.files[0];if(f)compressPhoto(f).then(d=>idb('readwrite',s=>s.put(d,id))).then(()=>struk(id)).catch(()=>toast('Gagal menyimpan foto'))});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='qin')extra('quickadd');if(e.key==='Enter'&&e.target.id==='ask'){e.preventDefault();ask()}});
@@ -495,6 +554,7 @@ return`<div class="setpage">`
 +item('HP kedua','Tempel kode dari HP pertama. Data di HP ini akan diganti.',`<div class="setinput"><input id="code" aria-label="Kode sinkron" placeholder="Tempel kode">${btn('join','Gabung','','','ghost')}</div>`,1))
 +grp('Kategori pengeluaran',`<div class="setitem stack"><div class="setinput"><input id="newcat-exp" aria-label="Nama kategori pengeluaran" placeholder="🍕 Jajan">${btn('catadd','Tambah','','exp','p')}</div>${chipsList(CATS,'exp')}<small>Tulis emoji di depan nama, misalnya 🍕 Jajan. Tanpa emoji dipakai 🏷️.</small></div>`)
 +grp('Kategori pemasukan',`<div class="setitem stack"><div class="setinput"><input id="newcat-inc" aria-label="Nama kategori pemasukan" placeholder="🎁 Hadiah">${btn('catadd','Tambah','','inc','p')}</div>${chipsList(INC,'inc')}</div>`)
++grp('AI Gemini (Scan Resi)',item('API Key Gemini',geminiKey?'Aktif · scan foto resi memakai Gemini Vision AI (sangat akurat)':'Opsional · masukkan API key Google AI Studio agar scan struk lebih akurat',`<div class="setinput"><input id="geminikey" type="password" aria-label="Gemini API Key" value="${esc(geminiKey)}" placeholder="AIza...">${btn('savegemini','Simpan','','','p')}</div><div class="setbtns">${geminiKey?btn('delgemini','Hapus key','','','danger'):''}</div>`,1))
 +grp('Otomasi & data',item('Pengingat tagihan',S.remind?'Aktif · notifikasi H-3 sampai hari jatuh tempo':'Notifikasi H-3 sebelum jatuh tempo',btn('remind',S.remind?'Matikan':'Aktifkan','','',S.remind?'ghost':'p'))
 +item('Impor CSV','Mutasi bank atau file ekspor Duitku. Kolom: tanggal, nominal atau debit/kredit, catatan.',`<label class="filebtn">${I('upload')}Pilih file<input type="file" id="importcsv" accept=".csv,text/csv" hidden></label>`))
 +grp('Data',item('Cadangan','Simpan salinan data ke file',btn('backup',I('download')+'Unduh','','','ghost'))
@@ -553,7 +613,7 @@ const chip=(k,v,l=v)=>`<button type="button" data-p="${k}" data-v="${v}" aria-pr
 const draw=()=>{const L=f.type==='masuk'?INC:CATS;if(f.type!=='transfer'&&!L.includes(f.cat))f.cat=L[0];const y=iso(new Date(Date.now()-864e5));
 d.innerHTML=`<i class="grab"></i><div class="dhead"><span class="dico">${I('list')}</span><b>${id?'Ubah transaksi':'Catat transaksi'}</b><button type="button" class="icon ghost" data-a="close" aria-label="Tutup">${I('x')}</button></div>
 <div class="dbody">
-${pendingStruk&&!id?'<img class="struk-mini" src="'+pendingStruk+'" alt="Foto struk">':''}
+${pendingStruk&&!id?'<div class="struk-wrap" data-a="zoomstruk" title="Ketuk untuk perbesar foto resi"><div class="struk-cap"><span>Foto Resi (Utuh)</span><small>Ketuk untuk perbesar 🔍</small></div><img class="struk-full" src="'+pendingStruk+'" alt="Foto struk"></div>':''}
 <div class="sseg">${chip('type','keluar','Pengeluaran')}${chip('type','masuk','Pemasukan')}${chip('type','transfer','Transfer')}</div>
 <output class="amt ${f.type}" aria-live="polite">¥${(+f.amount||0).toLocaleString('en-US')}</output>
 ${f.type==='transfer'?'':`<div class="cats">${L.map(c=>{const i=c.indexOf(' ');return chip('cat',c,`<span>${c.slice(0,i)}</span>${c.slice(i+1)}`)}).join('')}</div>`}
@@ -667,9 +727,33 @@ async function readStruk(src){await loadOCR();const r=await Promise.race([Tesser
 function guessTotal(t){let best=null,all=[];for(const ln of t.split('\n')){const ms=[...ln.matchAll(/\d[\d.,]*/g)].map(m=>+m[0].replace(/[.,]/g,'')).filter(n=>n>0&&n<1e7);if(!ms.length)continue;all.push(...ms);if(/total|jumlah|grand|bayar|amount|合計|¥|jpy/i.test(ln))best=ms[ms.length-1]}return best??(all.length?Math.max(...all):0)}
 function guessCat(t){const l=t.toLowerCase();return /ramen|restoran|restaurant|cafe|kopi|coffee|sushi|bento|food|makan|bar\b/.test(l)?'Makan':/kereta|taxi|taksi|suica|icoca|parkir|bensin|gas|jr|metro/.test(l)?'Transportasi':/mart|konbini|drug|daiso|supermarket|store|shop/.test(l)?'Belanja':'Lainnya'}
 document.addEventListener('change',e=>{if(e.target.id!=='qstruk')return;const f=e.target.files[0];e.target.value='';if(!f)return;
-  compressPhoto(f).then(async d=>{pendingStruk=d;toast('Membaca struk… sebentar ya');let t='',g=0;try{t=await readStruk(d);g=guessTotal(t)}catch{}
-    txForm(null,{type:'keluar',...(t?{cat:pickL(CATS,guessCat(t))}:{}),amount:g||''});
-    toast(g?'Nominal terbaca ¥'+g.toLocaleString('en-US')+', cek lagi ya':'Nominal tidak terbaca, isi manual')
+  compressPhoto(f).then(async d=>{
+    pendingStruk=d;
+    let pre={type:'keluar'};
+    if(geminiKey){
+      toast('Membaca resi dengan Gemini AI… ✨');
+      try{
+        const ai=await readStrukGemini(d);
+        if(ai.amount>0)pre.amount=ai.amount;
+        if(ai.date)pre.date=ai.date;
+        if(ai.category)pre.cat=pickL(CATS,ai.category);
+        if(ai.note||ai.items)pre.note=[ai.note,ai.items?'('+ai.items+')':''].filter(Boolean).join(' ');
+        txForm(null,pre);
+        toast(ai.amount?'Gemini AI ✓ ¥'+ai.amount.toLocaleString('en-US'):'Gemini AI: isi nominal manual');
+        return;
+      }catch(err){
+        console.warn('Gemini fallback to OCR:',err);
+        toast('Gemini gagal, mencoba OCR lokal…');
+      }
+    }else{
+      toast('Membaca struk… sebentar ya');
+    }
+    let t='',g=0;
+    try{t=await readStruk(d);g=guessTotal(t)}catch{}
+    if(t)pre.cat=pickL(CATS,guessCat(t));
+    if(g)pre.amount=g;
+    txForm(null,pre);
+    toast(g?'Nominal terbaca ¥'+g.toLocaleString('en-US')+', cek lagi ya':'Nominal tidak terbaca, isi manual');
   }).catch(()=>{pendingStruk=null;toast('Foto tidak bisa dibuka')})});
 
 /* === Gestur & animasi 2027 === */
@@ -724,6 +808,9 @@ if(a==='newcode'){setCode([...crypto.getRandomValues(new Uint8Array(12))].map(n=
 if(a==='unlink'){setCode('');status='Belum aktif'}if(a==='syncnow')return sync();
 if(a==='copycode'){const el=$('#synccode');if(!el||!el.value)return toast('Tidak ada kode');const t=el.value;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast('Kode disalin ✓')).catch(()=>{el.select();document.execCommand('copy');toast('Kode disalin ✓')})}else{el.select();document.execCommand('copy');toast('Kode disalin ✓')}return}
 if(a==='pinbg'){pinBg=id;pinPhoto='';savePin();toast('Latar layar kunci diubah');render();return}
+if(a==='savegemini'){const v=($('#geminikey')||{}).value||'';saveGeminiKey(v);toast(geminiKey?'API Key Gemini disimpan ✓':'API Key kosong');render();return}
+if(a==='delgemini'){saveGeminiKey('');toast('API Key Gemini dihapus');render();return}
+if(a==='zoomstruk'){showFullStruk(pendingStruk);return}
 if(a==='savepinmsg'){const v=($('#pinmsg')||{}).value||'Duitku';pinMsg=v.trim()||'Duitku';savePin();toast('Pesan disimpan');render();return}
 if(a==='clearphoto'){pinPhoto='';savePin();toast('Foto dihapus');render();return}
 if(a==='setpin'||a==='changepin'){

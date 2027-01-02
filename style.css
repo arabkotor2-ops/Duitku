@@ -1205,3 +1205,14 @@ button.p{background:linear-gradient(135deg,var(--c-indigo),var(--c-pink))}
 .strukbtn{display:inline-grid;place-items:center;cursor:pointer;flex:none}
 .strukbtn input{display:none}
 .struk-mini{display:block;position:static;flex:none;width:100%;height:auto;max-height:96px;object-fit:cover;border-radius:14px;margin:0 0 10px;box-shadow:0 6px 18px rgba(15,23,42,.15)}
+
+/* === Foto Resi Utuh (tidak terpotong) & Zoom === */
+.struk-wrap{display:flex;flex-direction:column;gap:6px;margin:0 0 10px;padding:8px;border-radius:16px;background:color-mix(in srgb,var(--bg) 80%,var(--card));border:1px solid var(--line);cursor:zoom-in}
+.struk-cap{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--ink)}
+.struk-cap small{font-size:11px;font-weight:600;color:var(--accent)}
+.struk-full{display:block;width:100%;height:auto;max-height:220px;object-fit:contain;border-radius:10px;background:#0001}
+.struk{display:block;max-width:100%;max-height:60vh;object-fit:contain;margin:auto;border-radius:12px}
+.strukzoom{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,18,.92);backdrop-filter:blur(6px)}
+.strukzoom.open{display:flex;animation:lockin .2s ease}
+.strukzoom img{max-width:100%;max-height:90vh;width:auto;height:auto;object-fit:contain;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.strukzoom .sz-close{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:18px;font-weight:700;display:grid;place-items:center;cursor:pointer}
